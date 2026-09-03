@@ -51,38 +51,39 @@ export default function App() {
   const notifTimer = useRef(null);
 
   useEffect(() => {
+    let hideTimer = null;
+    let showTimer = null;
+
     const handleBeforeInstallPrompt = (e) => {
       e.preventDefault();
       setDeferredPrompt(e);
-      setShowInstallPrompt(true);
-    };
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    const timer1 = setTimeout(() => {
-      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-      if (!isStandalone) {
-        setShowInstallPrompt(true);
-        setTimeout(() => setShowInstallPrompt(false), 5000);
-      }
-    }, 10000);
+      showTimer = setTimeout(() => {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+        if (!isStandalone) {
+          setShowInstallPrompt(true);
+          hideTimer = setTimeout(() => setShowInstallPrompt(false), 5000);
+        }
+      }, 10000);
+    };
+
+    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      clearTimeout(timer1);
+      if (showTimer) clearTimeout(showTimer);
+      if (hideTimer) clearTimeout(hideTimer);
     };
   }, []);
 
   const handleInstallApp = async () => {
+    setShowInstallPrompt(false);
     if (deferredPrompt) {
       deferredPrompt.prompt();
       const { outcome } = await deferredPrompt.userChoice;
       if (outcome === 'accepted') {
         setDeferredPrompt(null);
-        setShowInstallPrompt(false);
-        showNotification('تم تثبيت تطبيق الذكر الحكيم بنجاح! مبارك عليك');
       }
-    } else {
-      showNotification('لتثبيت التطبيق: اضغط على أيقونة التثبيت (⊕) أعلى المتصفح، أو اختر "إضافة إلى الشاشة الرئيسية"');
     }
   };
 
@@ -349,12 +350,8 @@ export default function App() {
               ))}
             </ul>
           </div>
-          <div className="sidebar-bottom-actions">
-            <div className="sa-branding">
-              <span className="sa-logo-text">SA</span>
-              <span className="sa-tagline">مؤسسة البرمجيات</span>
-              <span className="sa-year">2026</span>
-            </div>
+          <div className="sidebar-bottom-actions" style={{ textAlign: 'center', padding: '0.8rem 0', opacity: 0.5, fontSize: '0.72rem', color: 'var(--text2)' }}>
+            <span>SA © 2026</span>
           </div>
         </nav>
       )}
@@ -398,47 +395,23 @@ export default function App() {
         {tab === 'player' && (
           <div className="quran-workspace">
             <div className="player-pane">
-              {!isMobile ? (
-                <div className="phone-mockup">
-                  <div className="phone-screen">
-                    <Player
-                      activeSurah={activeSurah} activeReciter={activeReciter} isPlaying={isPlaying} currentTime={currentTime}
-                      duration={duration} speed={speed} activeAyahIndex={activeAyahIndex} onPlayPause={handlePlayPause}
-                      onNext={handleNext} onPrev={handlePrev} onSpeedChange={handleSpeedChange} onSeek={handleSeek}
-                      isLoopSurah={isLoopSurah} isLoopAyah={isLoopAyah} onToggleLoopSurah={handleToggleLoopSurah}
-                      onToggleLoopAyah={handleToggleLoopAyah} onDownload={handleDownload} sheetOpen={sheetOpen}
-                      setSheetOpen={setSheetOpen} showTranslation={showTranslation} setShowTranslation={setShowTranslation}
-                      isMobile={isMobile} isFavorite={activeSurahNum ? favorites.includes(activeSurahNum) : false}
-                      onToggleFavorite={() => handleToggleFavorite(activeSurahNum)}
-                      isMemorized={activeSurahNum ? memorized.includes(activeSurahNum) : false}
-                      onToggleMemorized={() => handleToggleMemorized(activeSurahNum)}
-                      isPinned={activeSurahNum ? pinnedSurahs.includes(activeSurahNum) : false}
-                      onTogglePin={() => handleTogglePinSurah(activeSurahNum)}
-                      onAyahClick={handleAyahClick} downloadProgress={downloadProgress}
-                      isCached={activeSurahNum ? cachedSurahNums.includes(activeSurahNum) : false}
-                      onClose={handleClosePlayer} onOpenTafsir={handleOpenTafsir}
-                    />
-                  </div>
-                </div>
-              ) : (
-                <Player
-                  activeSurah={activeSurah} activeReciter={activeReciter} isPlaying={isPlaying} currentTime={currentTime}
-                  duration={duration} speed={speed} activeAyahIndex={activeAyahIndex} onPlayPause={handlePlayPause}
-                  onNext={handleNext} onPrev={handlePrev} onSpeedChange={handleSpeedChange} onSeek={handleSeek}
-                  isLoopSurah={isLoopSurah} isLoopAyah={isLoopAyah} onToggleLoopSurah={handleToggleLoopSurah}
-                  onToggleLoopAyah={handleToggleLoopAyah} onDownload={handleDownload} sheetOpen={sheetOpen}
-                  setSheetOpen={setSheetOpen} showTranslation={showTranslation} setShowTranslation={setShowTranslation}
-                  isMobile={isMobile} isFavorite={activeSurahNum ? favorites.includes(activeSurahNum) : false}
-                  onToggleFavorite={() => handleToggleFavorite(activeSurahNum)}
-                  isMemorized={activeSurahNum ? memorized.includes(activeSurahNum) : false}
-                  onToggleMemorized={() => handleToggleMemorized(activeSurahNum)}
-                  isPinned={activeSurahNum ? pinnedSurahs.includes(activeSurahNum) : false}
-                  onTogglePin={() => handleTogglePinSurah(activeSurahNum)}
-                  onAyahClick={handleAyahClick} downloadProgress={downloadProgress}
-                  isCached={activeSurahNum ? cachedSurahNums.includes(activeSurahNum) : false}
-                  onClose={handleClosePlayer} onOpenTafsir={handleOpenTafsir}
-                />
-              )}
+              <Player
+                activeSurah={activeSurah} activeReciter={activeReciter} isPlaying={isPlaying} currentTime={currentTime}
+                duration={duration} speed={speed} activeAyahIndex={activeAyahIndex} onPlayPause={handlePlayPause}
+                onNext={handleNext} onPrev={handlePrev} onSpeedChange={handleSpeedChange} onSeek={handleSeek}
+                isLoopSurah={isLoopSurah} isLoopAyah={isLoopAyah} onToggleLoopSurah={handleToggleLoopSurah}
+                onToggleLoopAyah={handleToggleLoopAyah} onDownload={handleDownload} sheetOpen={sheetOpen}
+                setSheetOpen={setSheetOpen} showTranslation={showTranslation} setShowTranslation={setShowTranslation}
+                isMobile={isMobile} isFavorite={activeSurahNum ? favorites.includes(activeSurahNum) : false}
+                onToggleFavorite={() => handleToggleFavorite(activeSurahNum)}
+                isMemorized={activeSurahNum ? memorized.includes(activeSurahNum) : false}
+                onToggleMemorized={() => handleToggleMemorized(activeSurahNum)}
+                isPinned={activeSurahNum ? pinnedSurahs.includes(activeSurahNum) : false}
+                onTogglePin={() => handleTogglePinSurah(activeSurahNum)}
+                onAyahClick={handleAyahClick} downloadProgress={downloadProgress}
+                isCached={activeSurahNum ? cachedSurahNums.includes(activeSurahNum) : false}
+                onClose={handleClosePlayer} onOpenTafsir={handleOpenTafsir}
+              />
             </div>
             {!isMobile && (
               <Reader
@@ -464,7 +437,7 @@ export default function App() {
           <StatsTracker surahs={surahs} favorites={favorites} memorized={memorized} readHadiths={readHadiths} onToggleMemorized={handleToggleMemorized} onSelectSurah={handleSelectSurah} setTab={setTab} />
         )}
 
-        {tab === 'radio' && <RadioPage />}
+        {tab === 'radio' && <RadioPage onBack={() => setTab('dashboard')} />}
       </main>
 
       {isMobile && tab !== 'hadith' && (
