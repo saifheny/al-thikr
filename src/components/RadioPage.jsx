@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Play, Pause, Volume2, VolumeX, Sparkles, Wifi, Radio } from 'lucide-react';
 
 const RADIO_STATIONS = [
@@ -101,21 +101,21 @@ export default function RadioPage() {
       <div className="radio-page-content">
         <div className="radio-full-player">
           <div className="radio-cover-wrapper">
-            <img src={activeStation.cover} alt="Station" className={adio-cover } />
+            <img src={activeStation.cover} alt="Station" className={`radio-cover ${isPlaying ? 'spinning' : ''}`} />
             <div className="radio-overlay-glow"></div>
           </div>
           
           <div className="radio-info-large">
-            <div className={adio-pulse-icon-large }>
+            <div className={`radio-pulse-icon-large ${isPlaying ? 'live' : ''}`}>
               <Radio size={28} />
             </div>
             <h2>{activeStation.name}</h2>
             <p className="radio-loc-large"><Wifi size={16} /> {activeStation.location} • {activeStation.badge}</p>
           </div>
 
-          <div className={adio-visualizer-large }>
+          <div className={`radio-visualizer-large ${isPlaying ? 'active' : ''}`}>
             {Array.from({ length: 24 }).map((_, i) => (
-              <div key={i} className="vis-bar-l" style={{ animationDelay: ${Math.random() * 0.5}s }}></div>
+              <div key={i} className="vis-bar-l" style={{ animationDelay: `${Math.random() * 0.5}s` }}></div>
             ))}
           </div>
 
@@ -127,7 +127,7 @@ export default function RadioPage() {
               <input type="range" min="0" max="1" step="0.05" value={isMuted ? 0 : volume} onChange={handleVolumeChange} className="radio-vol-slider-large" />
             </div>
 
-            <button className={adio-play-btn-large } onClick={handleTogglePlay}>
+            <button className={`radio-play-btn-large ${isPlaying ? 'playing' : ''}`} onClick={handleTogglePlay}>
               {isBuffering ? <span className="radio-loading-spinner-l"></span> : isPlaying ? <Pause size={32} fill="currentColor" /> : <Play size={32} fill="currentColor" style={{ marginLeft: -4 }} />}
             </button>
           </div>
@@ -139,7 +139,7 @@ export default function RadioPage() {
             {RADIO_STATIONS.map((station) => {
               const isSelected = station.id === activeStation.id;
               return (
-                <div key={station.id} className={adio-station-card } onClick={() => handleSwitchStation(station)}>
+                <div key={station.id} className={`radio-station-card ${isSelected ? 'active' : ''}`} onClick={() => handleSwitchStation(station)}>
                   <div className="station-card-icon"><Sparkles size={20} /></div>
                   <div className="station-card-info">
                     <h4>{station.name.replace('إذاعة القرآن الكريم من ', '')}</h4>
