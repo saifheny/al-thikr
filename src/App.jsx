@@ -58,16 +58,17 @@ export default function App() {
     };
     window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
 
-    const interval = setInterval(() => {
+    const timer1 = setTimeout(() => {
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
       if (!isStandalone) {
         setShowInstallPrompt(true);
+        setTimeout(() => setShowInstallPrompt(false), 5000);
       }
-    }, 30 * 1000);
+    }, 10000);
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      clearInterval(interval);
+      clearTimeout(timer1);
     };
   }, []);
 
@@ -179,7 +180,6 @@ export default function App() {
 
   const handleSelectReciter = (reciter) => {
     setActiveReciter(reciter);
-    showNotification(`تم اختيار: ${reciter.name}`);
     setTab('dashboard');
   };
 
@@ -204,10 +204,10 @@ export default function App() {
     else { const prev = activeSurah.number - 1; if (prev >= 1) handleSelectSurah(prev); }
   };
 
-  const handleSpeedChange = (s) => { setSpeed(s); audioRef.current.playbackRate = s; showNotification(`سرعة التلاوة: ${s}x`); };
+  const handleSpeedChange = (s) => { setSpeed(s); audioRef.current.playbackRate = s; };
   const handleSeek = (t) => { audioRef.current.currentTime = t; setCurrentTime(t); };
-  const handleToggleLoopSurah = () => { setIsLoopSurah(p => !p); if (!isLoopSurah) setIsLoopAyah(false); showNotification(!isLoopSurah ? 'تكرار السورة فعّال' : 'إلغاء تكرار السورة'); };
-  const handleToggleLoopAyah = () => { setIsLoopAyah(p => !p); if (!isLoopAyah) setIsLoopSurah(false); showNotification(!isLoopAyah ? 'تكرار الآية فعّال' : 'إلغاء تكرار الآية'); };
+  const handleToggleLoopSurah = () => { setIsLoopSurah(p => !p); if (!isLoopSurah) setIsLoopAyah(false); };
+  const handleToggleLoopAyah = () => { setIsLoopAyah(p => !p); if (!isLoopAyah) setIsLoopSurah(false); };
   const handleAyahClick = (index) => { setActiveAyahIndex(index); setIsPlaying(true); };
 
   const handleClosePlayer = () => {
@@ -300,7 +300,6 @@ export default function App() {
     { key: 'reciters', icon: Users, label: 'القراء' },
     { key: 'dashboard', icon: List, label: 'السور' },
     { key: 'player', icon: BookOpen, label: 'المصحف' },
-    { key: 'radio', icon: Radio, label: 'الإذاعة' },
     { key: 'prayers', icon: Clock, label: 'الأذان والقبلة' },
     { key: 'stats', icon: Award, label: 'الإنجازات' },
   ];
@@ -464,6 +463,8 @@ export default function App() {
         {tab === 'stats' && (
           <StatsTracker surahs={surahs} favorites={favorites} memorized={memorized} readHadiths={readHadiths} onToggleMemorized={handleToggleMemorized} onSelectSurah={handleSelectSurah} setTab={setTab} />
         )}
+
+        {tab === 'radio' && <RadioPage />}
       </main>
 
       {isMobile && tab !== 'hadith' && (

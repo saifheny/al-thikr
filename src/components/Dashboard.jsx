@@ -54,15 +54,6 @@ export default function Dashboard({
         </button>
       </div>
 
-      {/* Index Image (Center, No borders) */}
-      <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
-        <img 
-          src="./custom-icon.jpg" 
-          alt="فهرس القرآن" 
-          style={{ width: '220px', height: 'auto', objectFit: 'cover', borderRadius: '16px' }} 
-        />
-      </div>
-
       {/* 2. Surah Catalog Header */}
       <div className="dashboard-header">
         <div className="welcome-title">
