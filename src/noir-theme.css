@@ -1,0 +1,2305 @@
+/* =====================================================================
+   2027 OBSIDIAN NOIR · ESPRESSO BRONZE · POLISHED SILVER THEME
+   Loaded after index.css to unify the entire app on pure black with
+   warm brown/bronze surfaces and slow traveling silver edge gleams.
+   ===================================================================== */
+
+@property --silver-beam-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes silverBeamOrbit {
+  to {
+    --silver-beam-angle: 360deg;
+  }
+}
+
+:root {
+  --bg: #000000;
+  --bg2: #0d0b09;
+  --bg3: #181310;
+  --text: #f5f3f0;
+  --text2: #bfb7ae;
+  --muted: #8a8178;
+  --sage: #b5a392;
+  --sage-dark: #f0ebe5;
+  --sage-light: #1a1410;
+  --sage-glow: rgba(181, 163, 146, 0.14);
+  --border: rgba(214, 218, 224, 0.12);
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.65);
+  --shadow-lg: 0 22px 54px rgba(0, 0, 0, 0.85);
+  --progress-track: rgba(255, 255, 255, 0.13);
+  --accent-sage: #cbd5e1;
+  --accent-sage-dark: #f8fafc;
+  --accent-sage-light: #1a1410;
+
+  /* Luxury Bronze-Brown & Silver Tokens */
+  --noir-black: #000000;
+  --noir-surface: #0b0a09;
+  --noir-espresso: #1a1410;
+  --noir-bronze: #2a1f17;
+  --noir-bronze-line: rgba(181, 145, 114, 0.28);
+  --silver-soft: rgba(203, 213, 225, 0.72);
+  --silver-bright: #f8fafc;
+  --silver-line: rgba(226, 232, 240, 0.14);
+}
+
+html,
+body,
+.app-container,
+.main-content {
+  background: #000000 !important;
+  color: var(--text) !important;
+}
+
+.main-content {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(203, 213, 225, 0.26);
+}
+
+/* =========================================================
+   SLOW TRAVELING SILVER EDGE GLEAM (MASKED BORDER RING)
+   ========================================================= */
+.rc-hadith-bento,
+.ds-radio-bento,
+.pr26-hero,
+.st26-hero-card,
+.pl26-artwork,
+.hd-card,
+.desktop-player-widget,
+.rc-card-2026.is-pinned-modern,
+.ds-surah-card.is-pinned,
+.mushaf-bismillah-frame {
+  position: relative;
+}
+
+.mobile-bottom-nav {
+  position: fixed !important;
+}
+
+.rc-hadith-bento::before,
+.ds-radio-bento::before,
+.pr26-hero::before,
+.st26-hero-card::before,
+.pl26-artwork::before,
+.hd-card::before,
+.desktop-player-widget::before,
+.mobile-bottom-nav::before,
+.rc-card-2026.is-pinned-modern::before,
+.ds-surah-card.is-pinned::before,
+.mushaf-bismillah-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: conic-gradient(
+    from var(--silver-beam-angle),
+    rgba(226, 232, 240, 0.08) 0deg,
+    rgba(226, 232, 240, 0.08) 255deg,
+    rgba(203, 213, 225, 0.34) 305deg,
+    rgba(248, 250, 252, 0.92) 338deg,
+    rgba(203, 213, 225, 0.25) 354deg,
+    rgba(226, 232, 240, 0.08) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: silverBeamOrbit 10.5s linear infinite;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Gentle staggered phases so cards shimmer organically */
+.ds-radio-bento::before { animation-duration: 11s; animation-delay: -2.2s; }
+.pr26-hero::before { animation-duration: 10s; animation-delay: -1.4s; }
+.st26-hero-card:nth-child(2)::before { animation-delay: -5.2s; }
+.pl26-artwork::before { animation-duration: 12s; animation-delay: -3.5s; }
+.hd-card::before { animation-duration: 12.5s; animation-delay: -4s; }
+.mobile-bottom-nav::before { animation-duration: 13s; padding: 1px; opacity: 0.78; }
+.rc-card-2026.is-pinned-modern::before,
+.ds-surah-card.is-pinned::before { animation-duration: 11.5s; opacity: 0.85; }
+.mushaf-bismillah-frame::before { animation-duration: 14s; opacity: 0.7; }
+
+/* Slow down compass card silver edge gleam too */
+.qc-stat-card {
+  background: conic-gradient(
+    from var(--silver-beam-angle),
+    rgba(226, 232, 240, 0.07) 0deg,
+    rgba(226, 232, 240, 0.07) 258deg,
+    rgba(203, 213, 225, 0.34) 308deg,
+    rgba(248, 250, 252, 0.92) 340deg,
+    rgba(203, 213, 225, 0.22) 354deg,
+    rgba(226, 232, 240, 0.07) 360deg
+  ) !important;
+  animation: silverBeamOrbit 9.5s linear infinite !important;
+  animation-delay: var(--qc-delay, 0s) !important;
+}
+
+.qc-stat-inner {
+  background: linear-gradient(160deg, #110d0a 0%, #070606 100%) !important;
+}
+
+.qc-page.is-aligned .qc-stat-card {
+  background: conic-gradient(
+    from var(--silver-beam-angle),
+    rgba(52, 211, 153, 0.14) 0deg,
+    rgba(52, 211, 153, 0.14) 260deg,
+    rgba(167, 243, 208, 0.85) 336deg,
+    rgba(52, 211, 153, 0.14) 360deg
+  ) !important;
+}
+
+/* =========================================================
+   DESKTOP SIDEBAR
+   ========================================================= */
+.sidebar {
+  background: #050505 !important;
+  border-left: 1px solid var(--silver-line) !important;
+  box-shadow: none !important;
+}
+
+.logo-icon {
+  background: linear-gradient(145deg, #2a1f17, #140f0c) !important;
+  border: 1px solid var(--noir-bronze-line);
+  color: #f1f5f9 !important;
+}
+
+.logo-text {
+  color: #f8fafc !important;
+}
+
+.nav-item {
+  background: #0d0b09 !important;
+  border: 1px solid rgba(226, 232, 240, 0.08) !important;
+  color: #b7afa6 !important;
+}
+
+.nav-item:hover {
+  background: #17120e !important;
+  border-color: rgba(226, 232, 240, 0.2) !important;
+  color: #f8fafc !important;
+}
+
+.nav-item.active {
+  background: linear-gradient(135deg, #2b2018 0%, #17120e 100%) !important;
+  border-color: rgba(226, 232, 240, 0.28) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* =========================================================
+   BOTTOM NAVIGATION & SCROLL-TO-TOP
+   ========================================================= */
+.mobile-bottom-nav {
+  background: linear-gradient(180deg, rgba(16, 13, 11, 0.86) 0%, rgba(5, 4, 4, 0.93) 100%) !important;
+  border-color: rgba(226, 232, 240, 0.14) !important;
+}
+
+.mob-nav-indicator {
+  background: linear-gradient(180deg, rgba(60, 46, 36, 0.65) 0%, rgba(28, 22, 18, 0.72) 100%) !important;
+  border-color: rgba(226, 232, 240, 0.16) !important;
+}
+
+.scroll-top-floating {
+  background: linear-gradient(180deg, rgba(28, 22, 18, 0.88) 0%, rgba(8, 7, 6, 0.94) 100%) !important;
+  border-color: rgba(226, 232, 240, 0.22) !important;
+  color: #f8fafc !important;
+}
+
+/* =========================================================
+   RECITERS PAGE & BENTO SPOTLIGHT
+   ========================================================= */
+.rc-floating-search {
+  background: linear-gradient(180deg, rgba(20, 16, 13, 0.9) 0%, rgba(7, 6, 5, 0.95) 100%) !important;
+  border-color: rgba(226, 232, 240, 0.16) !important;
+}
+
+.rc-floating-search:focus-within {
+  border-color: rgba(226, 232, 240, 0.36) !important;
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.45),
+    0 0 0 3px rgba(203, 213, 225, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+}
+
+.rc-hadith-bento {
+  background: radial-gradient(circle at 82% 20%, #2c2017 0%, #130e0b 58%, #070606 100%) !important;
+  border-color: rgba(226, 232, 240, 0.12) !important;
+  overflow: hidden;
+}
+
+.rc-hadith-icon-box {
+  background: linear-gradient(145deg, rgba(181, 145, 114, 0.18), rgba(255, 255, 255, 0.04)) !important;
+  border-color: rgba(226, 232, 240, 0.24) !important;
+}
+
+.rc-hadith-count {
+  color: #e2e8f0 !important;
+}
+
+.rc-hadith-fill {
+  background: linear-gradient(90deg, #9a7d65, #f1f5f9) !important;
+}
+
+.rc-hadith-arrow {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(226, 232, 240, 0.16) !important;
+  color: #f8fafc !important;
+}
+
+.rc-card-2026 {
+  background: linear-gradient(145deg, #0e0c0a 0%, #080706 100%) !important;
+  border-color: rgba(226, 232, 240, 0.1) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45) !important;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  gap: 0.65rem;
+  overflow: hidden;
+}
+
+.rc-card-2026 .reciter-full-card-inner {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.rc-card-2026 .reciter-full-info {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.reciters-page,
+.ds-page {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.reciters-full-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
+  width: 100%;
+  min-width: 0;
+}
+
+.ds-surah-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)) !important;
+  width: 100%;
+  min-width: 0;
+}
+
+.ds-surah-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.rc-card-2026.is-pinned-modern {
+  background: linear-gradient(145deg, #211913 0%, #0d0a08 100%) !important;
+  border-color: rgba(226, 232, 240, 0.2) !important;
+}
+
+.rc-avatar-ring {
+  border-color: rgba(203, 213, 225, 0.2) !important;
+}
+
+.rc-avatar-ring.is-pinned {
+  border-color: rgba(241, 245, 249, 0.6) !important;
+}
+
+.rc-reciter-name {
+  color: #f5f3f0 !important;
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reciter-full-style {
+  color: #968d84 !important;
+  display: block;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rc-pin-pill {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(226, 232, 240, 0.1) !important;
+  color: #8f867d !important;
+}
+
+.rc-pin-pill:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #f8fafc !important;
+}
+
+.rc-pin-pill.is-pinned {
+  background: linear-gradient(145deg, #33261c, #17120e) !important;
+  border-color: rgba(226, 232, 240, 0.35) !important;
+  color: #f8fafc !important;
+}
+
+.rc-section-divider {
+  background: linear-gradient(90deg, transparent, rgba(226, 232, 240, 0.2), transparent) !important;
+}
+
+/* =========================================================
+   SURAHS DASHBOARD & RADIO BENTO
+   ========================================================= */
+.ds-radio-bento {
+  background: radial-gradient(circle at 18% 20%, #2b2017 0%, #120e0b 58%, #070606 100%) !important;
+  border-color: rgba(226, 232, 240, 0.12) !important;
+}
+
+.ds-radio-bento-glow {
+  background: radial-gradient(circle, rgba(181, 145, 114, 0.22) 0%, transparent 70%) !important;
+}
+
+.ds-radio-icon-box {
+  background: linear-gradient(145deg, rgba(181, 145, 114, 0.2), rgba(255, 255, 255, 0.04)) !important;
+  border-color: rgba(226, 232, 240, 0.26) !important;
+  color: #f1f5f9 !important;
+}
+
+.ds-radio-live-chip {
+  color: #f1f5f9 !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(226, 232, 240, 0.25) !important;
+}
+
+.ds-radio-live-dot {
+  background: #e2e8f0 !important;
+  box-shadow: 0 0 6px rgba(241, 245, 249, 0.55) !important;
+}
+
+.ds-mini-eq span {
+  background: #cbd5e1 !important;
+}
+
+.ds-segmented {
+  background: #120e0b !important;
+  border-color: rgba(226, 232, 240, 0.12) !important;
+}
+
+.ds-seg-btn {
+  color: #a89f96 !important;
+}
+
+.ds-seg-btn.active {
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1) !important;
+  color: #090807 !important;
+}
+
+.ds-reciter-chip {
+  background: #1c1510 !important;
+  border: 1px solid rgba(181, 145, 114, 0.22);
+  color: #e6dfd6 !important;
+}
+
+.ds-surah-card {
+  background: linear-gradient(145deg, #0e0c0a 0%, #080706 100%) !important;
+  border-color: rgba(226, 232, 240, 0.1) !important;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4) !important;
+}
+
+.ds-surah-card.is-active {
+  background: linear-gradient(145deg, #271d15 0%, #130e0b 100%) !important;
+  border-color: rgba(226, 232, 240, 0.34) !important;
+}
+
+.ds-surah-card.is-pinned {
+  background: linear-gradient(145deg, #211913 0%, #0d0a08 100%) !important;
+  border-color: rgba(226, 232, 240, 0.22) !important;
+}
+
+.ds-surah-num {
+  background: #1b1510 !important;
+  border: 1px solid rgba(226, 232, 240, 0.1);
+  color: #e2dbd3 !important;
+}
+
+.ds-surah-num.is-active,
+.ds-surah-num.is-pinned {
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1) !important;
+  color: #090807 !important;
+  border-color: transparent;
+}
+
+.ds-surah-ar {
+  color: #f5f3f0 !important;
+}
+
+.ds-surah-meta-row {
+  color: #978e85 !important;
+}
+
+.ds-fav-dot {
+  background: #cbd5e1 !important;
+}
+
+/* =========================================================
+   EMPTY SEARCH STATE
+   ========================================================= */
+.se-icon-shell {
+  background: linear-gradient(145deg, #241b14 0%, #0e0c0a 100%) !important;
+  border-color: rgba(226, 232, 240, 0.18) !important;
+  color: #f1f5f9 !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+}
+
+.se-ring-outer {
+  border-color: rgba(203, 213, 225, 0.28) !important;
+}
+
+.se-title {
+  color: #f5f3f0 !important;
+}
+
+.se-clear-pill {
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1) !important;
+  color: #080706 !important;
+  border: none !important;
+}
+
+/* =========================================================
+   PLAYER & MUSHAF READER
+   ========================================================= */
+.desktop-player-widget {
+  background: radial-gradient(circle at 50% 0%, #1d1611 0%, #0b0908 62%, #050404 100%) !important;
+  border-color: rgba(226, 232, 240, 0.12) !important;
+}
+
+.desktop-player-widget.empty {
+  border: 1px dashed rgba(226, 232, 240, 0.2) !important;
+}
+
+.widget-close-btn,
+.mobile-close-btn {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(226, 232, 240, 0.14) !important;
+  color: #f1f5f9 !important;
+}
+
+.widget-status-text,
+.mobile-player-status {
+  color: #c8bfb5 !important;
+}
+
+.mobile-player-header,
+.player-widget-header,
+.reader-header {
+  border-bottom-color: rgba(226, 232, 240, 0.1) !important;
+}
+
+.mobile-surah-arabic,
+.widget-surah-title,
+.reader-title h2 {
+  color: #f8fafc !important;
+}
+
+.mobile-surah-english,
+.widget-surah-details {
+  color: #9b9288 !important;
+}
+
+.mobile-reciter-chip,
+.widget-reciter-name {
+  background: #1d1611 !important;
+  border: 1px solid rgba(181, 145, 114, 0.24);
+  color: #ebe4dc !important;
+}
+
+.pl26-artwork {
+  background: radial-gradient(circle at 30% 20%, #302319 0%, #120e0b 60%, #050404 100%) !important;
+  border-color: rgba(226, 232, 240, 0.16) !important;
+}
+
+.pl26-artwork-arch {
+  border-color: rgba(226, 232, 240, 0.18) !important;
+}
+
+.pl26-artwork-num {
+  color: rgba(230, 223, 214, 0.62) !important;
+}
+
+.pl26-artwork-title {
+  color: #faf8f5 !important;
+}
+
+.action-pill,
+.option-btn {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(226, 232, 240, 0.1) !important;
+  color: #bfb7ae !important;
+}
+
+.action-pill.active,
+.option-btn.active,
+.action-pill.pinned-gold-active,
+.option-btn.pinned-gold-active {
+  background: linear-gradient(145deg, #33261c 0%, #1d1510 100%) !important;
+  border: 1px solid rgba(226, 232, 240, 0.34) !important;
+  color: #f8fafc !important;
+}
+
+.ctrl-btn {
+  color: #dfd9d1 !important;
+}
+
+.ctrl-btn:hover svg.lucide {
+  color: #ffffff !important;
+}
+
+/* Explicit high-specificity rule so .ctrl-btn never overrides .play-btn icon color */
+.ctrl-btn.play-btn,
+.play-btn {
+  background: linear-gradient(145deg, #f8fafc 0%, #dbe1ea 55%, #b6c0cf 100%) !important;
+  color: #080706 !important;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.58),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9) !important;
+}
+
+.ctrl-btn.play-btn svg,
+.ctrl-btn.play-btn svg.lucide,
+.ctrl-btn.play-btn:hover svg,
+.ctrl-btn.play-btn:hover svg.lucide,
+.play-btn svg,
+.play-btn svg.lucide,
+.play-btn:hover svg.lucide {
+  color: #080706 !important;
+  fill: #080706 !important;
+  stroke: #080706 !important;
+}
+
+/* Radio Play Button explicit icon contrast */
+.rx-play-btn.rx-play-platinum svg,
+.rx-play-btn.rx-play-platinum svg.lucide {
+  color: #090b0f !important;
+  fill: #090b0f !important;
+  stroke: #090b0f !important;
+}
+
+.rx-play-btn.rx-play-platinum.is-playing svg,
+.rx-play-btn.rx-play-platinum.is-playing svg.lucide {
+  color: #f8fafc !important;
+  fill: #f8fafc !important;
+  stroke: #f8fafc !important;
+}
+
+/* Calm non-glowing bottom nav playing indicator */
+.mob-nav-playing-dot {
+  background: #cbd5e1 !important;
+  box-shadow: none !important;
+  animation: none !important;
+  width: 5.5px !important;
+  height: 5.5px !important;
+  top: 0 !important;
+  right: -2px !important;
+}
+
+.speed-chip-btn {
+  background: #1b1510 !important;
+  border: 1px solid rgba(226, 232, 240, 0.12) !important;
+  color: #e6dfd6 !important;
+}
+
+.speed-chip-btn.active {
+  background: #f1f5f9 !important;
+  color: #080706 !important;
+}
+
+.swipe-hint-btn {
+  color: #e2dbd3 !important;
+}
+
+/* Full-screen Obsidian Mushaf Reader */
+.mobile-reader-expanded {
+  background: #040404 !important;
+}
+
+.mobile-reader-topbar {
+  background: rgba(14, 11, 9, 0.84) !important;
+  border-color: rgba(226, 232, 240, 0.16) !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65) !important;
+}
+
+.reader-float-back {
+  background: linear-gradient(145deg, #2d2219, #140f0c) !important;
+  border: 1px solid rgba(226, 232, 240, 0.22) !important;
+  color: #f8fafc !important;
+}
+
+.reader-surah-title {
+  color: #f8fafc !important;
+}
+
+.reader-surah-sub {
+  color: #a1988e !important;
+}
+
+.reader-float-tools {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(226, 232, 240, 0.14) !important;
+}
+
+.reader-tool-btn {
+  color: #e2dbd3 !important;
+}
+
+.reader-tool-btn.active {
+  background: #f8fafc !important;
+  color: #080706 !important;
+}
+
+.mushaf-bismillah-frame {
+  background: linear-gradient(180deg, #1b140f 0%, #0b0908 100%) !important;
+  border-color: rgba(226, 232, 240, 0.14) !important;
+}
+
+.mushaf-bismillah-frame .bismillah-container,
+.bismillah-container {
+  color: #f1ede8 !important;
+}
+
+.mushaf-bismillah-orn span {
+  background: linear-gradient(90deg, transparent, rgba(203, 213, 225, 0.45), transparent) !important;
+}
+
+.mushaf-bismillah-orn i {
+  background: #cbd5e1 !important;
+}
+
+.mushaf-flow-container {
+  color: #f3eee7 !important;
+}
+
+.mushaf-ayah:hover {
+  background: rgba(181, 145, 114, 0.14) !important;
+}
+
+.mushaf-ayah.active {
+  background: rgba(181, 145, 114, 0.2) !important;
+  color: #ffffff !important;
+}
+
+.ayah-end {
+  color: #b5a392 !important;
+}
+
+.mushaf-translation-row {
+  color: #c2bab1 !important;
+  border-left-color: rgba(203, 213, 225, 0.45) !important;
+}
+
+.reader-scroll-top-glass {
+  color: #f8fafc !important;
+  border-color: rgba(226, 232, 240, 0.34) !important;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.04) 100%) !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.35) !important;
+}
+
+.mobile-reader-footer {
+  background: rgba(12, 10, 8, 0.9) !important;
+  border-top-color: rgba(226, 232, 240, 0.14) !important;
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.65) !important;
+}
+
+.reader-pane {
+  border-right-color: rgba(226, 232, 240, 0.1) !important;
+}
+
+/* =========================================================
+   PRAYERS PAGE
+   ========================================================= */
+.welcome-title h1 {
+  color: #f8fafc !important;
+}
+
+.welcome-title p {
+  color: #a69d94 !important;
+}
+
+.location-badge {
+  background: #181310 !important;
+  border-color: rgba(181, 145, 114, 0.24) !important;
+  color: #e6dfd6 !important;
+}
+
+.floating-location-btn {
+  background: linear-gradient(180deg, rgba(32, 25, 19, 0.9) 0%, rgba(9, 8, 7, 0.95) 100%) !important;
+  border-color: rgba(226, 232, 240, 0.22) !important;
+}
+
+.next-prayer-widget.pr26-hero {
+  background: radial-gradient(circle at 20% 15%, #2e2218 0%, #110d0a 60%, #060505 100%) !important;
+  border-color: rgba(226, 232, 240, 0.13) !important;
+}
+
+.pr26-hero .qibla-icon-trigger {
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1) !important;
+  color: #090807 !important;
+}
+
+.pr26-progress-fill {
+  background: linear-gradient(90deg, #9a7d65, #f8fafc) !important;
+}
+
+.timing-row {
+  background: linear-gradient(145deg, #0e0c0a 0%, #080706 100%) !important;
+  border-color: rgba(226, 232, 240, 0.1) !important;
+}
+
+.timing-meta {
+  color: #e6e1db !important;
+}
+
+.timing-meta svg {
+  color: #b5a392 !important;
+}
+
+.timing-row.next-active {
+  background: linear-gradient(135deg, #2a1f17 0%, #130e0b 100%) !important;
+  border-color: rgba(226, 232, 240, 0.34) !important;
+}
+
+.prayers-setup-card {
+  background: #0c0a08;
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  border-radius: 26px;
+}
+
+.setup-icon-wrapper {
+  background: #1d1611 !important;
+  border-color: rgba(226, 232, 240, 0.2) !important;
+  color: #f1f5f9 !important;
+}
+
+.setup-locate-btn {
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1) !important;
+  color: #080706 !important;
+  box-shadow: none !important;
+}
+
+/* =========================================================
+   HADITH PAGE (الأربعون النووية)
+   ========================================================= */
+.hd-page {
+  background: #000000;
+}
+
+.hd-progress-track {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.hd-progress-fill {
+  background: linear-gradient(90deg, #9a7d65, #f8fafc) !important;
+}
+
+.hd-topbar {
+  background: rgba(16, 13, 11, 0.86) !important;
+  border-color: rgba(226, 232, 240, 0.15) !important;
+}
+
+.hd-back-btn {
+  background: linear-gradient(145deg, #2e2219, #140f0c) !important;
+  border: 1px solid rgba(226, 232, 240, 0.2) !important;
+  color: #f8fafc !important;
+}
+
+.hd-topbar-title {
+  color: #f8fafc !important;
+}
+
+.hd-counter {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #e2e8f0 !important;
+}
+
+.hd-card {
+  background: radial-gradient(circle at 50% 0%, #241b14 0%, #0d0a08 62%, #060505 100%) !important;
+  border-color: rgba(226, 232, 240, 0.13) !important;
+  box-shadow: 0 24px 55px rgba(0, 0, 0, 0.72) !important;
+}
+
+.hd-badge {
+  background: #1d1611 !important;
+  border-color: rgba(226, 232, 240, 0.28) !important;
+  color: #f1f5f9 !important;
+}
+
+.hd-orn-line {
+  background: linear-gradient(90deg, transparent, rgba(203, 213, 225, 0.45), transparent) !important;
+}
+
+.hd-orn-diamond {
+  background: #cbd5e1 !important;
+}
+
+.hd-text {
+  color: #f5f0e8 !important;
+}
+
+.hd-nav-bar {
+  background: rgba(16, 13, 11, 0.9) !important;
+  border-color: rgba(226, 232, 240, 0.15) !important;
+}
+
+.hd-nav-btn.prev {
+  background: #1f1712 !important;
+  color: #e6dfd6 !important;
+}
+
+.hd-nav-btn.next {
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1) !important;
+  color: #080706 !important;
+}
+
+/* =========================================================
+   STATS / ACHIEVEMENTS PAGE
+   ========================================================= */
+.st26-hero-card {
+  background: radial-gradient(circle at 30% 18%, #2c2017 0%, #110d0a 62%, #060505 100%) !important;
+  border-color: rgba(226, 232, 240, 0.12) !important;
+}
+
+.st26-mini-card,
+.st26-mem-row {
+  background: linear-gradient(145deg, #0f0c0a 0%, #080706 100%) !important;
+  border-color: rgba(226, 232, 240, 0.1) !important;
+}
+
+.st26-mini-card svg,
+.st26-mem-check {
+  color: #e2e8f0 !important;
+}
+
+.st26-mem-check {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+.st26-mem-num {
+  background: #231a14 !important;
+  border: 1px solid rgba(226, 232, 240, 0.16);
+  color: #f8fafc !important;
+}
+
+.st26-badge-card {
+  background: #0b0a09 !important;
+  border-color: rgba(226, 232, 240, 0.08) !important;
+  color: #8a8178 !important;
+}
+
+.st26-badge-icon {
+  background: rgba(255, 255, 255, 0.05) !important;
+  color: #7c746c !important;
+}
+
+.st26-badge-card.is-unlocked {
+  background: linear-gradient(145deg, #2b2017 0%, #120e0b 100%) !important;
+  border-color: rgba(226, 232, 240, 0.28) !important;
+  color: #f8fafc !important;
+}
+
+.st26-badge-card.is-unlocked .st26-badge-icon {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(226, 232, 240, 0.22) !important;
+  color: #f8fafc !important;
+}
+
+.st26-empty {
+  border-color: rgba(226, 232, 240, 0.16) !important;
+  background: #090807;
+}
+
+/* =========================================================
+   RADIO subtle warm espresso disc core with silver rim
+   ========================================================= */
+.rx-silver .rx-disc {
+  background: radial-gradient(circle at 32% 24%, #2b2018 0%, #100d0b 62%, #050404 100%) !important;
+}
+
+/* =========================================================
+   INSTALL PROMPT & MODALS
+   ========================================================= */
+.install-prompt-small {
+  position: fixed !important;
+  top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+  bottom: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  z-index: 3500 !important;
+  width: min(calc(100% - 24px), 420px) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.75rem !important;
+  padding: 0.65rem 0.8rem !important;
+  border-radius: 20px !important;
+  background: rgba(16, 13, 11, 0.94) !important;
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  border: 1px solid rgba(226, 232, 240, 0.2) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65) !important;
+  color: #f8fafc !important;
+}
+
+.install-prompt-small-content {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.install-icon-small {
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+}
+
+.install-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.install-text-wrap strong {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+}
+
+.install-text-wrap span {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.7rem;
+  color: #a69d94;
+  white-space: nowrap;
+}
+
+.install-actions-small {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.btn-install-small {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  border: none;
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1) !important;
+  color: #080706 !important;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-dismiss-small {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #d6cfc7 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.empty-state {
+  color: #9e958c !important;
+}
+
+/* =========================================================
+   2026/2027 ELEVATED MOBILE PLAYER LAYOUT (.pl26-*)
+   ========================================================= */
+.pl26-view {
+  width: 100%;
+  min-height: calc(100dvh - 112px);
+  justify-content: space-between;
+}
+
+.pl26-compact {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: calc(100dvh - 116px);
+  padding: 0.25rem 0.35rem 0.65rem;
+  max-width: 420px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.pl26-topbar {
+  border: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.pl26-close {
+  width: 38px !important;
+  height: 38px !important;
+  border-radius: 9999px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(226, 232, 240, 0.14) !important;
+  color: #f1f5f9 !important;
+}
+
+.pl26-header-chip {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #d6cfc7;
+  background: rgba(28, 22, 18, 0.72);
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  padding: 5px 14px;
+  border-radius: 9999px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.pl26-topbar-spacer {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+.pl26-stage-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  margin: auto 0;
+}
+
+.pl26-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.pl26-info .mobile-surah-arabic {
+  font-size: 1.7rem !important;
+  line-height: 1.2;
+  letter-spacing: -0.2px;
+}
+
+.pl26-info .mobile-surah-english {
+  font-family: 'Tajawal', sans-serif !important;
+  font-size: 0.86rem !important;
+  color: #a89f96 !important;
+}
+
+.pl26-controls-card {
+  position: relative;
+  width: 100%;
+  border-radius: 26px;
+  padding: 1rem 0.95rem 0.9rem;
+  background: linear-gradient(165deg, rgba(24, 19, 15, 0.86) 0%, rgba(10, 9, 8, 0.94) 100%);
+  border: 1px solid rgba(226, 232, 240, 0.11);
+  box-shadow:
+    0 18px 40px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.pl26-controls-card .progress-section {
+  margin-bottom: 0.2rem;
+}
+
+.pl26-controls-card .compact-controls {
+  padding: 0.2rem 0 0.1rem;
+  gap: 0.4rem;
+}
+
+.pl26-actions {
+  margin-top: 0 !important;
+  max-width: 100% !important;
+  gap: 0.4rem !important;
+}
+
+.pl26-actions .action-pill {
+  height: 36px;
+  border-radius: 12px !important;
+  font-size: 0.74rem !important;
+  font-weight: 700 !important;
+}
+
+.pl26-mushaf-pill {
+  margin-top: 0 !important;
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px !important;
+  height: 40px;
+  padding: 0 20px !important;
+  border-radius: 9999px;
+  background: linear-gradient(145deg, rgba(28, 22, 18, 0.82), rgba(11, 9, 8, 0.92)) !important;
+  border: 1px solid rgba(226, 232, 240, 0.18) !important;
+  color: #f5f0e8 !important;
+  font-family: 'Tajawal', sans-serif !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+/* =========================================================
+   2026/2027 FLOATING SIDE PERSISTENT AUDIO PILL
+   ========================================================= */
+.live-side-orb {
+  position: fixed;
+  right: 12px;
+  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  z-index: 1050;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 5px 4px 6px;
+  border-radius: 9999px;
+  background: linear-gradient(160deg, rgba(32, 25, 19, 0.9) 0%, rgba(10, 9, 8, 0.94) 100%);
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  max-width: min(215px, calc(100vw - 24px));
+  direction: rtl;
+  animation: liveOrbSlideIn 0.28s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.live-side-orb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.1px;
+  background: conic-gradient(
+    from var(--silver-beam-angle),
+    rgba(226, 232, 240, 0.08) 0deg,
+    rgba(226, 232, 240, 0.08) 250deg,
+    rgba(203, 213, 225, 0.4) 305deg,
+    rgba(248, 250, 252, 0.95) 338deg,
+    rgba(226, 232, 240, 0.08) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: silverBeamOrbit 10s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes liveOrbSlideIn {
+  from { opacity: 0; transform: translateX(18px) scale(0.94); }
+  to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+.live-side-main {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: #f8fafc;
+  padding: 3px 4px 3px 6px;
+  cursor: pointer;
+  min-width: 0;
+  text-align: right;
+}
+
+.live-side-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1);
+  color: #090807;
+}
+
+.live-side-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+
+.live-side-title {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f8fafc;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 96px;
+}
+
+.live-side-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: #bdb4aa;
+  line-height: 1.1;
+}
+
+.live-side-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.8px;
+  height: 9px;
+}
+
+.live-side-eq i {
+  display: block;
+  width: 2px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  animation: rcVoicePulse 0.9s ease-in-out infinite alternate;
+}
+
+.live-side-eq i:nth-child(2) {
+  animation-delay: 0.2s;
+  height: 8px;
+}
+
+.live-side-eq i:nth-child(3) {
+  animation-delay: 0.4s;
+  height: 5px;
+}
+
+.live-side-stop {
+  position: relative;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 232, 240, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.live-side-stop svg {
+  fill: #f8fafc !important;
+  stroke: #f8fafc !important;
+  color: #f8fafc !important;
+}
+
+@media (min-width: 769px) {
+  .live-side-orb {
+    display: none;
+  }
+}
+
+/* =========================================================
+   DESKTOP READER HEADER & CENTERED PLAYER CONTROLS FIX
+   ========================================================= */
+.reader-header.rd26-header {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.75rem;
+  padding-bottom: 0.95rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.12) !important;
+}
+
+.rd26-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.rd26-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.rd26-title h2 {
+  margin: 0;
+  font-family: 'Tajawal', sans-serif !important;
+  font-size: 1.5rem !important;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f8fafc !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rd26-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 0.42rem;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: #9e958c;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.rd26-dot {
+  opacity: 0.5;
+}
+
+.rd26-en {
+  font-family: var(--font-en);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.rd26-font-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(226, 232, 240, 0.14);
+  flex-shrink: 0;
+}
+
+.rd26-font-btn {
+  min-width: 36px;
+  height: 32px;
+  padding: 0 9px;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: #e6dfd6;
+  font-family: var(--font-en);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.rd26-font-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.rd26-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: nowrap;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.rd26-actions-row::-webkit-scrollbar {
+  display: none;
+}
+
+.rd26-actions-row .option-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  height: 34px;
+  padding: 0 0.82rem;
+  border-radius: 9999px;
+  font-size: 0.8rem;
+  gap: 0.36rem;
+}
+
+.rd26-pinned-banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  align-self: flex-start;
+  padding: 0.38rem 0.85rem;
+  margin-bottom: 0.75rem;
+  border-radius: 9999px;
+  background: #1b140f;
+  border: 1px solid rgba(226, 232, 240, 0.2);
+  color: #e6dfd6;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+/* Fix desktop player controls alignment — centered full width */
+.player-controls {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0.25rem auto 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 0.35rem;
+}
+
+.desktop-player-widget .controls-wrapper {
+  width: 100%;
+  max-width: 100%;
+}
+
+.desktop-player-widget .widget-actions-row {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 0.38rem !important;
+  width: 100% !important;
+}
+
+.desktop-player-widget .widget-actions-row .action-pill {
+  width: 100%;
+  min-width: 0;
+  height: 36px;
+  justify-content: center;
+  white-space: nowrap;
+  padding: 0 0.25rem;
+  border-radius: 12px;
+  font-size: 0.74rem;
+  gap: 0.25rem;
+}
+
+/* =========================================================
+   SCROLL-COMPACT MEDIUM SEARCH BAR (TOP FULL -> SCROLL MEDIUM)
+   ========================================================= */
+.ds-search-sticky {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.ds-search-sticky .ds-search-box {
+  width: 100%;
+  height: 54px;
+  padding: 0 16px;
+  margin: 0 auto;
+  transition:
+    width 0.32s cubic-bezier(0.32, 0.72, 0, 1),
+    height 0.28s cubic-bezier(0.32, 0.72, 0, 1),
+    padding 0.28s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ds-search-sticky.is-scrolled .ds-search-box {
+  width: min(74%, 340px);
+  height: 44px;
+  padding: 0 12px 0 8px;
+}
+
+.ds-search-sticky.is-scrolled .ds-search-box:focus-within {
+  width: min(92%, 440px);
+  height: 46px;
+}
+
+.ds-search-sticky.is-scrolled .rc-search-input {
+  font-size: 0.9rem;
+}
+
+.ds-search-sticky.is-scrolled .rc-voice-btn {
+  width: 30px;
+  height: 30px;
+}
+
+.ds-search-sticky.is-scrolled .rc-search-clear {
+  width: 24px;
+  height: 24px;
+}
+
+/* Apply same refined medium compact size to Reciters floating search bar */
+.rc-floating-search-fixed {
+  width: min(calc(100% - 40px), 340px) !important;
+  transition:
+    width 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.25s ease,
+    transform 0.32s cubic-bezier(0.32, 0.72, 0, 1) !important;
+}
+
+.rc-floating-search-fixed:focus-within {
+  width: min(calc(100% - 28px), 440px) !important;
+}
+
+.rc-floating-search-fixed .rc-floating-search {
+  height: 44px !important;
+  padding: 0 12px 0 8px !important;
+}
+
+.rc-floating-search-fixed .rc-search-input {
+  font-size: 0.9rem !important;
+}
+
+.rc-floating-search-fixed .rc-voice-btn {
+  width: 30px !important;
+  height: 30px !important;
+}
+
+@media (max-width: 768px) {
+  .ds-search-sticky.is-scrolled .ds-search-box {
+    width: min(82%, 320px);
+  }
+}
+
+/* =========================================================
+   2026/2027 LUXURY DESKTOP SIDEBAR (.sb26-*)
+   ========================================================= */
+.sidebar.sb26-sidebar {
+  width: 268px !important;
+  min-width: 268px !important;
+  padding: 1.15rem 0.9rem 1rem !important;
+  background: linear-gradient(180deg, #070606 0%, #030303 100%) !important;
+  border-left: 1px solid rgba(226, 232, 240, 0.1) !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.sidebar.sb26-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.sb26-top {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.sb26-brand-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.58rem 0.62rem 0.58rem 0.52rem;
+  border-radius: 20px;
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  background: radial-gradient(circle at 20% 20%, #2a1f17 0%, #110d0a 65%, #070606 100%);
+  color: #f8fafc;
+  text-align: right;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.sb26-brand-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.sb26-brand-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--silver-beam-angle),
+    rgba(226, 232, 240, 0.08) 0deg,
+    rgba(226, 232, 240, 0.08) 260deg,
+    rgba(248, 250, 252, 0.82) 336deg,
+    rgba(226, 232, 240, 0.08) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: silverBeamOrbit 12s linear infinite;
+  pointer-events: none;
+}
+
+.sb26-brand-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #0d4f38;
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb26-brand-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sb26-brand-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.sb26-brand-title {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #f8fafc;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.sb26-brand-sub {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #a69d94;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb26-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.sb26-group-label {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  color: #7c746c;
+  padding: 0 0.65rem;
+}
+
+.sb26-nav-list {
+  gap: 0.32rem !important;
+}
+
+.sb26-nav-btn {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  padding: 0 0.78rem;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #a89f96;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-align: right;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.sb26-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #f5f3f0;
+}
+
+.sb26-nav-btn.active {
+  background: linear-gradient(135deg, #2b2017 0%, #15100c 100%);
+  border-color: rgba(226, 232, 240, 0.22);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.sb26-nav-icon {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb26-live-dot {
+  position: absolute;
+  top: -1px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+.sb26-nav-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb26-active-bar {
+  width: 3.5px;
+  height: 18px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #f8fafc, #94a3b8);
+}
+
+.sb26-quick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.sb26-quick-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.56rem 0.72rem;
+  border-radius: 14px;
+  border: 1px solid rgba(226, 232, 240, 0.08);
+  background: #0d0b09;
+  color: #cfc7be;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: right;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.sb26-quick-btn:hover {
+  background: #17120e;
+  border-color: rgba(226, 232, 240, 0.18);
+  color: #f8fafc;
+}
+
+.sb26-quick-btn.active {
+  background: #231a13;
+  border-color: rgba(226, 232, 240, 0.28);
+  color: #ffffff;
+}
+
+.sb26-quick-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sb26-quick-text {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb26-quick-badge {
+  font-family: var(--font-en);
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #bdb4aa;
+  direction: ltr;
+  flex-shrink: 0;
+}
+
+.sb26-quick-badge.is-live {
+  font-family: 'Tajawal', sans-serif;
+  background: #f1f5f9;
+  color: #090807;
+}
+
+.sb26-quick-arrow {
+  color: #7c746c;
+  flex-shrink: 0;
+}
+
+.sb26-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-top: 0.5rem;
+}
+
+.sb26-mini-player {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.48rem 0.55rem;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #241b14 0%, #0e0b09 100%);
+  border: 1px solid rgba(226, 232, 240, 0.16);
+}
+
+.sb26-mini-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: none;
+  background: transparent;
+  padding: 0;
+  text-align: right;
+  cursor: pointer;
+}
+
+.sb26-mini-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+  padding: 0 3px;
+  flex-shrink: 0;
+}
+
+.sb26-mini-eq i {
+  display: block;
+  width: 2.2px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #e2e8f0;
+  animation: rcVoicePulse 0.9s ease-in-out infinite alternate;
+}
+
+.sb26-mini-eq i:nth-child(2) { animation-delay: 0.2s; height: 10px; }
+.sb26-mini-eq i:nth-child(3) { animation-delay: 0.4s; height: 6px; }
+
+.sb26-mini-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.sb26-mini-title {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f8fafc;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb26-mini-sub {
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.66rem;
+  color: #a69d94;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sb26-mini-stop {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 232, 240, 0.16);
+  background: rgba(255, 255, 255, 0.08);
+  color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.sb26-mini-stop svg {
+  fill: #f8fafc !important;
+  stroke: #f8fafc !important;
+}
+
+.sb26-copyright {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0 0.1rem;
+  border-top: 1px solid rgba(226, 232, 240, 0.08);
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.7rem;
+  color: #7c746c;
+}
+
+.sb26-dot {
+  opacity: 0.5;
+}
+
+@media (max-width: 1100px) and (min-width: 769px) {
+  .sidebar.sb26-sidebar {
+    width: 252px !important;
+    min-width: 252px !important;
+  }
+  .sidebar.sb26-sidebar.is-collapsed {
+    width: 76px !important;
+    min-width: 76px !important;
+  }
+  .main-content {
+    padding: 1.35rem 1.25rem !important;
+  }
+  .player-pane {
+    flex: 0 0 300px;
+    max-width: 315px;
+  }
+}
+
+/* =========================================================
+   COLLAPSIBLE DESKTOP / TABLET SIDEBAR RAIL & DRAWER
+   ========================================================= */
+.sidebar.sb26-sidebar {
+  transition: width 0.28s cubic-bezier(0.32, 0.72, 0, 1), min-width 0.28s cubic-bezier(0.32, 0.72, 0, 1), padding 0.25s ease;
+  z-index: 980 !important;
+}
+
+.sb26-toggle-btn {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(226, 232, 240, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d6cfc7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  z-index: 2;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.sb26-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(226, 232, 240, 0.28);
+  color: #ffffff;
+}
+
+.sb26-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 970;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+/* Tablet drawer floats over content when user expands it */
+.sidebar.sb26-sidebar.is-drawer-open {
+  position: fixed !important;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 268px !important;
+  min-width: 268px !important;
+  box-shadow: -20px 0 55px rgba(0, 0, 0, 0.78) !important;
+  z-index: 985 !important;
+}
+
+/* Slim 76px Icon Rail State */
+.sidebar.sb26-sidebar.is-collapsed {
+  width: 76px !important;
+  min-width: 76px !important;
+  padding: 1rem 0.6rem !important;
+  align-items: center;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-top,
+.sidebar.sb26-sidebar.is-collapsed .sb26-nav-group,
+.sidebar.sb26-sidebar.is-collapsed .sb26-footer {
+  width: 100%;
+  align-items: center;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-brand-card {
+  width: 48px;
+  padding: 5px 4px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 16px;
+  flex: none;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-brand-main {
+  flex: none;
+  justify-content: center;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-brand-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-toggle-btn {
+  width: 36px;
+  height: 26px;
+  border-radius: 9px;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-brand-meta,
+.sidebar.sb26-sidebar.is-collapsed .sb26-group-label,
+.sidebar.sb26-sidebar.is-collapsed .sb26-nav-text,
+.sidebar.sb26-sidebar.is-collapsed .sb26-quick-text,
+.sidebar.sb26-sidebar.is-collapsed .sb26-quick-badge,
+.sidebar.sb26-sidebar.is-collapsed .sb26-quick-arrow,
+.sidebar.sb26-sidebar.is-collapsed .sb26-mini-meta,
+.sidebar.sb26-sidebar.is-collapsed .sb26-mini-stop,
+.sidebar.sb26-sidebar.is-collapsed .sb26-copyright {
+  display: none !important;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-nav-list,
+.sidebar.sb26-sidebar.is-collapsed .sb26-quick-list {
+  align-items: center;
+  width: 100%;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-nav-list li {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-nav-btn {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 14px;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-active-bar {
+  position: absolute;
+  right: -7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 20px;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-quick-btn {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 14px;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-quick-icon {
+  background: transparent;
+  width: auto;
+  height: auto;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-mini-player {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.sidebar.sb26-sidebar.is-collapsed .sb26-mini-main {
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+/* Smooth fluid content scaling as viewport shrinks */
+@media (max-width: 1320px) and (min-width: 769px) {
+  .main-content {
+    padding: 1.5rem 1.4rem;
+  }
+}
+
+/* =========================================================
+   UNIFIED CENTERED MUSHAF EMPTY STATE (.pl26-empty-*)
+   ========================================================= */
+.pl26-empty-screen {
+  flex: 1;
+  width: 100%;
+  min-height: calc(100dvh - 5rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem 1rem 4rem;
+}
+
+.pl26-empty-card {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  padding: 2.6rem 1.8rem 2.2rem;
+  border-radius: 30px;
+  background: radial-gradient(circle at 50% 0%, #2a1f17 0%, #100c09 62%, #060505 100%);
+  border: 1px solid rgba(226, 232, 240, 0.13);
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9rem;
+}
+
+.pl26-empty-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.2px;
+  background: conic-gradient(
+    from var(--silver-beam-angle),
+    rgba(226, 232, 240, 0.08) 0deg,
+    rgba(226, 232, 240, 0.08) 258deg,
+    rgba(203, 213, 225, 0.34) 308deg,
+    rgba(248, 250, 252, 0.9) 338deg,
+    rgba(226, 232, 240, 0.08) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: silverBeamOrbit 11.5s linear infinite;
+  pointer-events: none;
+}
+
+.pl26-empty-icon {
+  width: 74px;
+  height: 74px;
+  border-radius: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #33261c, #17120e);
+  border: 1px solid rgba(226, 232, 240, 0.22);
+  margin-bottom: 0.25rem;
+}
+
+.pl26-empty-icon svg {
+  width: 36px;
+  height: 36px;
+}
+
+.pl26-empty-card h2 {
+  margin: 0;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 1.48rem;
+  font-weight: 800;
+  color: #f8fafc;
+}
+
+.pl26-empty-card p {
+  margin: 0;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.75;
+  color: #a89f96;
+  max-width: 28ch;
+}
+
+.pl26-empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: 100%;
+  margin-top: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.pl26-empty-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 9999px;
+  font-family: 'Tajawal', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: opacity 0.18s ease, background 0.18s ease;
+}
+
+.pl26-empty-btn.primary {
+  background: linear-gradient(145deg, #f8fafc, #cbd5e1);
+  color: #080706;
+}
+
+.pl26-empty-btn.secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(226, 232, 240, 0.18);
+  color: #f5f0e8;
+}
+
+.pl26-empty-btn:hover {
+  opacity: 0.92;
+}

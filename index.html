@@ -2,35 +2,167 @@
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%favicon-32x32.png?v=2" />
-    <link rel="icon" type="image/png" sizes="16x16" href="%BASE_URL%favicon-16x16.png?v=2" />
-    <link rel="icon" type="image/x-icon" href="%BASE_URL%favicon.ico?v=2" />
-    <link rel="icon" type="image/jpeg" href="%BASE_URL%custom-icon.jpg?v=2" />
-    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png?v=2" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#3b5444" />
-    <title>الذكر الحكيم - تطبيق القرآن الكريم</title>
-    <meta name="description" content="تطبيق الذكر الحكيم للقرآن الكريم. استمع لأشهر القراء وتصفح الآيات مع التفسير الميسر ومواقيت الصلاة وإتجاه القبلة." />
-    <meta name="keywords" content="قرآن كريم, مصحف, قرآن, تلاوات, استماع قران, أذان, قبلة, مواقيت الصلاة, تفسير ميسر, الذكر الحكيم" />
-    <meta name="author" content="الذكر الحكيم" />
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+
+    <!-- Primary Icons for Browser Tabs, Google Search & PWA (أنا مؤمن) -->
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=6" />
+    <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=6" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png?v=6" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png?v=6" />
+    <link rel="shortcut icon" href="./favicon.ico?v=6" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=6" />
+    <meta name="theme-color" content="#000000" />
+    <meta name="msapplication-TileColor" content="#0d4f38" />
+    <meta name="msapplication-TileImage" content="./icon-192.png?v=6" />
+    <meta name="color-scheme" content="dark" />
+
+    <!-- Primary SEO Meta Tags -->
+    <title>أنا مؤمن - القرآن الكريم كامل قراءة واستماع وتفسير ومواقيت الصلاة</title>
+    <meta name="description" content="أنا مؤمن - منصة شاملة للقرآن الكريم والإسلام: استمع لتلاوات 18 قارئاً من أشهر قراء العالم الإسلامي مثل مشاري العفاسي والمنشاوي والحصري وعبد الباسط والسديس، واقرأ المصحف الشريف بالتفسير الميسّر، مع إذاعة القرآن الكريم من القاهرة ومكة، مواقيت الصلاة، الأذان، بوصلة القبلة الدقيقة، والأربعون النووية." />
+    <meta name="keywords" content="أنا مؤمن, الإسلام, القرآن الكريم, المصحف الشريف, استماع قرآن, قراءة القرآن الكريم, التفسير الميسر, إذاعة القرآن الكريم القاهرة, إذاعة القرآن الكريم مكة, مواقيت الصلاة, الأذان, اتجاه القبلة, بوصلة القبلة, الأربعون النووية, مشاري راشد العفاسي, محمد صديق المنشاوي, عبد الباسط عبد الصمد, محمود خليل الحصري, ياسر الدوسري, ماهر المعيقلي, عبدالرحمن السديس, سعود الشريم, أبو بكر الشاطري, أحمد العجمي, هاني الرفاعي, علي الحذيفي, إبراهيم الأخضر, محمد أيوب, محمد جبريل" />
+    <meta name="author" content="أنا مؤمن" />
+    <meta name="application-name" content="أنا مؤمن" />
+    <meta name="apple-mobile-web-app-title" content="أنا مؤمن" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1" />
+    <link rel="canonical" href="https://saifheny.github.io/al-thikr/" />
+    <link rel="alternate" hreflang="ar" href="https://saifheny.github.io/al-thikr/" />
+    <link rel="alternate" hreflang="x-default" href="https://saifheny.github.io/al-thikr/" />
+
+    <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="الذكر الحكيم - تطبيق القرآن الكريم" />
-    <meta property="og:description" content="استمع لأشهر القراء وتصفح آيات الله مع التفسير الميسر، واعرف مواقيت الصلاة واتجاه القبلة من أي مكان." />
-    <meta property="og:image" content="https://saifheny.github.io/al-thikr/custom-icon.jpg" />
-    <meta property="og:url" content="https://al-thikr.com" />
-    
+    <meta property="og:locale" content="ar_AR" />
+    <meta property="og:site_name" content="أنا مؤمن" />
+    <meta property="og:title" content="أنا مؤمن - القرآن الكريم قراءة واستماع وتفسير وبث مباشر" />
+    <meta property="og:description" content="أنا مؤمن: منصة عصرية متكاملة للقرآن الكريم، تلاوات أشهر 18 قارئاً، التفسير الميسّر الفوري، إذاعة القاهرة ومكة المباشرة، مواقيت الصلاة، الأذان، بوصلة القبلة، والأربعون النووية." />
+    <meta property="og:url" content="https://saifheny.github.io/al-thikr/" />
+    <meta property="og:image" content="https://saifheny.github.io/al-thikr/icon-512.png?v=6" />
+    <meta property="og:image:alt" content="شعار أنا مؤمن" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+
+    <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="الذكر الحكيم - تطبيق القرآن الكريم" />
-    <meta name="twitter:description" content="تطبيق رائع للاستماع وتلاوة القرآن الكريم مع الإذاعة المباشرة ومواقيت الصلاة." />
-    <meta name="twitter:image" content="https://saifheny.github.io/al-thikr/custom-icon.jpg" />
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Cairo:wght@300;400;600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="twitter:title" content="أنا مؤمن - تطبيق القرآن الكريم الشامل" />
+    <meta name="twitter:description" content="استمع واقرأ القرآن الكريم مع التفسير الميسّر، إذاعة القاهرة ومكة المباشرة، مواقيت الصلاة، بوصلة القبلة، والأربعون النووية." />
+    <meta name="twitter:image" content="https://saifheny.github.io/al-thikr/icon-512.png?v=6" />
+
+    <!-- Performance Preconnects -->
+    <link rel="dns-prefetch" href="https://n06.radiojar.com" />
+    <link rel="preconnect" href="https://n06.radiojar.com" crossorigin />
+    <link rel="dns-prefetch" href="https://backup.qurango.net" />
+    <link rel="preconnect" href="https://backup.qurango.net" crossorigin />
+    <link rel="dns-prefetch" href="https://api.alquran.cloud" />
+    <link rel="preconnect" href="https://api.alquran.cloud" crossorigin />
+    <link rel="dns-prefetch" href="https://api.aladhan.com" />
+    <link rel="preconnect" href="https://api.aladhan.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400;1,700&family=Outfit:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+    <!-- Structured Data (JSON-LD) for Google Rich Results & Brand Logo -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://saifheny.github.io/al-thikr/#org",
+            "name": "أنا مؤمن",
+            "url": "https://saifheny.github.io/al-thikr/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://saifheny.github.io/al-thikr/icon-512.png?v=6",
+              "width": 512,
+              "height": 512
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://saifheny.github.io/al-thikr/#website",
+            "url": "https://saifheny.github.io/al-thikr/",
+            "name": "أنا مؤمن",
+            "alternateName": "تطبيق أنا مؤمن للقرآن الكريم",
+            "description": "القرآن الكريم كامل قراءة واستماع مع التفسير الميسّر، إذاعة القرآن الكريم من القاهرة ومكة، مواقيت الصلاة، الأذان، بوصلة القبلة، والأربعون النووية.",
+            "publisher": { "@id": "https://saifheny.github.io/al-thikr/#org" },
+            "inLanguage": "ar"
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "https://saifheny.github.io/al-thikr/#app",
+            "name": "أنا مؤمن - تطبيق القرآن الكريم",
+            "url": "https://saifheny.github.io/al-thikr/",
+            "applicationCategory": "LifestyleApplication",
+            "operatingSystem": "All",
+            "browserRequirements": "Requires JavaScript",
+            "inLanguage": "ar",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "image": "https://saifheny.github.io/al-thikr/icon-512.png?v=6",
+            "featureList": [
+              "القرآن الكريم كامل 114 سورة قراءة واستماع",
+              "18 قارئاً من أشهر قراء العالم الإسلامي",
+              "التفسير الميسّر والترجمة الإنجليزية لكل آية",
+              "إذاعة القرآن الكريم بث مباشر من القاهرة ومكة المكرمة",
+              "مواقيت الصلاة والأذان التلقائي حسب الموقع الجغرافي",
+              "بوصلة القبلة الرقمية الدقيقة",
+              "الأربعون النووية مع متابعة التقدم في القراءة"
+            ]
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "ما هو تطبيق أنا مؤمن؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "أنا مؤمن هو تطبيق ويب مجاني متكامل للقرآن الكريم والإسلام يتيح قراءة المصحف الشريف والاستماع لـ 18 قارئاً مشهوراً مع التفسير الميسّر، إذاعة القرآن الكريم المباشرة من القاهرة ومكة، مواقيت الصلاة والأذان، بوصلة القبلة، والأربعون النووية."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "هل يعمل تطبيق أنا مؤمن على الهاتف واللابتوب؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "نعم، التطبيق متجاوب تماماً مع الهواتف والأجهزة اللوحية والحواسيب، ويدعم التثبيت كتطبيق ويب تقدمي (PWA) للوصول السريع."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "هل يمكن الاستماع لإذاعة القرآن الكريم أثناء التصفح؟",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "نعم، يستمر تشغيل إذاعة القرآن الكريم أو التلاوة في الخلفية أثناء التنقل بين أقسام تطبيق أنا مؤمن مع زر تحكم عائم للرجوع أو الإيقاف في أي وقت."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <div dir="rtl" style="padding:2rem;background:#000;color:#f5f3f0;font-family:sans-serif;line-height:1.8;">
+        <h1>أنا مؤمن - تطبيق القرآن الكريم الشامل</h1>
+        <p>استمع للقرآن الكريم كامل بصوت 18 قارئاً من كبار القراء: مشاري راشد العفاسي، عبد الباسط عبد الصمد، محمود خليل الحصري، محمد صديق المنشاوي، محمد جبريل، ماهر المعيقلي، عبد الرحمن السديس، سعود الشريم، أبو بكر الشاطري، أحمد العجمي، هاني الرفاعي، علي الحذيفي، إبراهيم الأخضر، محمد أيوب، وياسر الدوسري.</p>
+        <h2>أقسام أنا مؤمن</h2>
+        <ul>
+          <li>فهرس سور القرآن الكريم (114 سورة مكية ومدنية) مع البحث الصوتي</li>
+          <li>المصحف الشريف مع التفسير الميسّر والترجمة الإنجليزية</li>
+          <li>إذاعة القرآن الكريم بث مباشر من القاهرة ومكة المكرمة</li>
+          <li>مواقيت الصلاة والأذان وبوصلة القبلة الدقيقة</li>
+          <li>الأربعون النووية ومتابعة إنجازات الحفظ والقراءة</li>
+        </ul>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

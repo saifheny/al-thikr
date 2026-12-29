@@ -1,53 +1,186 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Clock, Navigation, Bell, BellOff, Compass, MapPin, Volume2, VolumeX } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { Clock, Bell, BellOff, Compass, MapPin, Volume2, VolumeX, LocateFixed, RefreshCw } from 'lucide-react';
+import { ensurePushSubscribed, syncPushSubscriptionIfActive, sendTestPush } from '../services/pushClient';
 
 const KAABA_LAT = 21.4225;
 const KAABA_LNG = 39.8262;
+const PRAYERS_CACHE_KEY = 'prayers_cache_v1';
 
-export default function PrayersPage({ showNotification }) {
-  const [coords, setCoords] = useState(null);
-  const [locationName, setLocationName] = useState('موقع غير محدد');
+const PRAYER_ORDER = [
+  { name: 'الفجر', key: 'Fajr' },
+  { name: 'الشروق', key: 'Sunrise' },
+  { name: 'الظهر', key: 'Dhuhr' },
+  { name: 'العصر', key: 'Asr' },
+  { name: 'المغرب', key: 'Maghrib' },
+  { name: 'العشاء', key: 'Isha' }
+];
+
+function computeQiblaDeg(lat, lng) {
+  const phiUser = (lat * Math.PI) / 180;
+  const lambdaUser = (lng * Math.PI) / 180;
+  const phiKaaba = (KAABA_LAT * Math.PI) / 180;
+  const lambdaKaaba = (KAABA_LNG * Math.PI) / 180;
+  const deltaLambda = lambdaKaaba - lambdaUser;
+  const y = Math.sin(deltaLambda);
+  const x = Math.cos(phiUser) * Math.tan(phiKaaba) - Math.sin(phiUser) * Math.cos(deltaLambda);
+  return Math.round(((Math.atan2(y, x) * 180) / Math.PI + 360) % 360);
+}
+
+function getTodayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
+
+function readCachedCoords() {
+  try {
+    const raw = localStorage.getItem('user_coords');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function readCachedPrayers(coords) {
+  if (!coords) return null;
+  try {
+    const raw = localStorage.getItem(PRAYERS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const sameSpot =
+      Math.abs((parsed.lat ?? 999) - coords.lat) < 0.05 &&
+      Math.abs((parsed.lng ?? 999) - coords.lng) < 0.05;
+    if (parsed.dateKey === getTodayKey() && sameSpot && parsed.timings) {
+      return parsed;
+    }
+    return parsed.timings ? { ...parsed, stale: true } : null;
+  } catch {
+    return null;
+  }
+}
+
+function computeCountdownState(timings) {
+  if (!timings) return { nextPrayer: null, timeRemaining: '', progressPct: 0 };
+  const now = new Date();
+  let foundNext = null;
+  let minDiff = Infinity;
+  let nextName = '';
+
+  const occurrences = [];
+  PRAYER_ORDER.forEach((p) => {
+    const timeStr = timings[p.key];
+    if (!timeStr) return;
+    const [hStr, mStr] = timeStr.split(':');
+    const h = parseInt(hStr, 10);
+    const m = parseInt(mStr, 10);
+    const pToday = new Date();
+    pToday.setHours(h, m, 0, 0);
+    occurrences.push({ name: p.name, time: pToday });
+
+    const pPrev = new Date(pToday);
+    pPrev.setDate(pPrev.getDate() - 1);
+    occurrences.push({ name: p.name, time: pPrev });
+
+    const pNext = new Date(pToday);
+    pNext.setDate(pNext.getDate() + 1);
+    occurrences.push({ name: p.name, time: pNext });
+
+    const candidate = pToday.getTime() > now.getTime() ? pToday : pNext;
+    const diff = candidate.getTime() - now.getTime();
+    if (diff < minDiff) {
+      minDiff = diff;
+      foundNext = candidate;
+      nextName = p.name;
+    }
+  });
+
+  if (!foundNext) return { nextPrayer: null, timeRemaining: '', progressPct: 0 };
+
+  let prevTime = null;
+  occurrences.forEach((occ) => {
+    if (occ.time.getTime() <= now.getTime()) {
+      if (!prevTime || occ.time.getTime() > prevTime.getTime()) {
+        prevTime = occ.time;
+      }
+    }
+  });
+
+  let progressPct = 0;
+  if (prevTime && foundNext.getTime() > prevTime.getTime()) {
+    progressPct = Math.round(
+      Math.max(0, Math.min(100, ((now.getTime() - prevTime.getTime()) / (foundNext.getTime() - prevTime.getTime())) * 100))
+    );
+  }
+
+  const totalSecs = Math.max(0, Math.floor((foundNext.getTime() - now.getTime()) / 1000));
+  const hrs = Math.floor(totalSecs / 3600).toString().padStart(2, '0');
+  const mins = Math.floor((totalSecs % 3600) / 60).toString().padStart(2, '0');
+  const secs = (totalSecs % 60).toString().padStart(2, '0');
+  return {
+    nextPrayer: { name: nextName, time: foundNext },
+    timeRemaining: `${hrs}:${mins}:${secs}`,
+    progressPct,
+  };
+}
+
+export default function PrayersPage({
+  showNotification,
+  onOpenQibla,
+  soundEnabled = true,
+  onToggleSound,
+}) {
+  const initialCoordsRef = useRef(readCachedCoords());
+  const initialCacheRef = useRef(readCachedPrayers(initialCoordsRef.current));
+  const initialCountdownRef = useRef(computeCountdownState(initialCacheRef.current?.timings || null));
+
+  const [coords, setCoords] = useState(initialCoordsRef.current);
+  const [locationName, setLocationName] = useState(initialCacheRef.current?.locationName || 'موقعك الحالي');
   const [loading, setLoading] = useState(false);
-  const [timings, setTimings] = useState(null);
-  const [nextPrayer, setNextPrayer] = useState(null);
-  const [timeRemaining, setTimeRemaining] = useState('');
-  const [qiblaDirection, setQiblaDirection] = useState(null);
-  const [compassHeading, setCompassHeading] = useState(0); 
-  const [isMobileCompass, setIsMobileCompass] = useState(false);
+  const [timings, setTimings] = useState(initialCacheRef.current?.timings || null);
+  const [nextPrayer, setNextPrayer] = useState(initialCountdownRef.current.nextPrayer);
+  const [timeRemaining, setTimeRemaining] = useState(initialCountdownRef.current.timeRemaining);
+  const [prayerProgressPct, setPrayerProgressPct] = useState(initialCountdownRef.current.progressPct || 0);
+  const [qiblaDirection, setQiblaDirection] = useState(() =>
+    initialCoordsRef.current ? computeQiblaDeg(initialCoordsRef.current.lat, initialCoordsRef.current.lng) : null
+  );
 
   const [notificationPermission, setNotificationPermission] = useState(
-    typeof window !== 'undefined' ? Notification.permission : 'default'
+    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'default'
   );
-  const [soundEnabled, setSoundEnabled] = useState(true);
-  const [adhanPlayedToday, setAdhanPlayedToday] = useState({});
 
-  const adhanAudioRef = useRef(null);
-
-  useEffect(() => {
-    adhanAudioRef.current = new Audio('https://download.quranicaudio.com/adhan/adhan_makkah_ali_mulla.mp3');
-    adhanAudioRef.current.preload = 'auto';
-    return () => {
-      if (adhanAudioRef.current) {
-        adhanAudioRef.current.pause();
+  const fetchPrayers = useCallback(async (lat, lng, showSpinner = true) => {
+    if (showSpinner) setLoading(true);
+    try {
+      const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lng}&method=4`);
+      if (!res.ok) throw new Error('Failed to fetch timings');
+      const data = await res.json();
+      if (data.data) {
+        const nextTimings = data.data.timings;
+        const nextName = data.data.meta?.timezone || 'موقعك الحالي';
+        setTimings(nextTimings);
+        setLocationName(nextName);
+        localStorage.setItem(
+          PRAYERS_CACHE_KEY,
+          JSON.stringify({
+            dateKey: getTodayKey(),
+            lat,
+            lng,
+            timings: nextTimings,
+            locationName: nextName,
+          })
+        );
+        window.dispatchEvent(new Event('prayers-cache-updated'));
+        syncPushSubscriptionIfActive({ coords: { lat, lng }, timings: nextTimings });
       }
-    };
-  }, []);
-
-  useEffect(() => {
-    const cachedCoords = localStorage.getItem('user_coords');
-    if (cachedCoords) {
-      const parsed = JSON.parse(cachedCoords);
-      setCoords(parsed);
-      fetchPrayers(parsed.lat, parsed.lng);
-      calculateQibla(parsed.lat, parsed.lng);
-    } else {
-      requestLocation();
+    } catch {
+      showNotification?.('حدث خطأ أثناء تحميل مواقيت الصلاة');
+    } finally {
+      if (showSpinner) setLoading(false);
     }
-  }, []);
+  }, [showNotification]);
 
-  const requestLocation = () => {
+  const requestLocation = useCallback(() => {
     if (!navigator.geolocation) {
-      showNotification('متصفحك مش بيدعم تحديد المكان');
+      showNotification?.('متصفحك مش بيدعم تحديد المكان');
       return;
     }
     setLoading(true);
@@ -58,80 +191,42 @@ export default function PrayersPage({ showNotification }) {
         const newCoords = { lat, lng };
         setCoords(newCoords);
         localStorage.setItem('user_coords', JSON.stringify(newCoords));
-        fetchPrayers(lat, lng);
-        calculateQibla(lat, lng);
+        setQiblaDirection(computeQiblaDeg(lat, lng));
+        fetchPrayers(lat, lng, true);
       },
-      (error) => {
+      () => {
         setLoading(false);
-        showNotification('يا ريت تسمح لنا نوصل لمكانك عشان نظبط مواقيت الصلاة والقبلة بالظبط');
+        showNotification?.('يا ريت تسمح لنا نوصل لمكانك عشان نظبط مواقيت الصلاة والقبلة بالظبط');
       },
       { enableHighAccuracy: true, timeout: 15000 }
     );
-  };
-
-  const fetchPrayers = async (lat, lng) => {
-    setLoading(true);
-    try {
-
-      const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lng}&method=4`);
-      if (!res.ok) throw new Error('Failed to fetch timings');
-      const data = await res.json();
-      if (data.data) {
-        setTimings(data.data.timings);
-        if (data.data.meta) {
-          setLocationName(data.data.meta.timezone || 'موقعك الحالي');
-        }
-      }
-    } catch (e) {
-      showNotification('حدث خطأ أثناء تحميل مواقيت الصلاة');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const calculateQibla = (lat, lng) => {
-    const phiUser = (lat * Math.PI) / 180;
-    const lambdaUser = (lng * Math.PI) / 180;
-    const phiKaaba = (KAABA_LAT * Math.PI) / 180;
-    const lambdaKaaba = (KAABA_LNG * Math.PI) / 180;
-
-    const deltaLambda = lambdaKaaba - lambdaUser;
-
-    const y = Math.sin(deltaLambda);
-    const x = Math.cos(phiUser) * Math.tan(phiKaaba) - Math.sin(phiUser) * Math.cos(deltaLambda);
-
-    let qiblaRad = Math.atan2(y, x);
-    let qiblaDeg = (qiblaRad * 180) / Math.PI;
-
-    qiblaDeg = (qiblaDeg + 360) % 360;
-    setQiblaDirection(Math.round(qiblaDeg));
-  };
+  }, [fetchPrayers, showNotification]);
 
   useEffect(() => {
-    const handleOrientation = (e) => {
-
-      const heading = e.webkitCompassHeading || (360 - e.alpha);
-      if (heading !== undefined && heading !== null) {
-        setCompassHeading(Math.round(heading));
-        setIsMobileCompass(true);
+    const cachedCoords = initialCoordsRef.current;
+    const cachedPrayers = initialCacheRef.current;
+    if (cachedCoords) {
+      if (!cachedPrayers || cachedPrayers.stale) {
+        fetchPrayers(cachedCoords.lat, cachedCoords.lng, !cachedPrayers);
       }
-    };
-
-    window.addEventListener('deviceorientation', handleOrientation, true);
-    return () => {
-      window.removeEventListener('deviceorientation', handleOrientation, true);
-    };
-  }, []);
+    } else {
+      requestLocation();
+    }
+  }, [fetchPrayers, requestLocation]);
 
   const requestNotificationPermission = async () => {
     if (!('Notification' in window)) {
       showNotification('متصفحك لا يدعم إشعارات سطح المكتب');
       return;
     }
-    const perm = await Notification.requestPermission();
+    const perm = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
     setNotificationPermission(perm);
     if (perm === 'granted') {
-      showNotification('شغلنالك إشعارات الأذان خلاص');
+      const ok = await ensurePushSubscribed({ coords, timings });
+      if (ok) {
+        await sendTestPush();
+      }
+      showNotification('تم تفعيل إشعارات الأذان بنجاح');
     } else {
       showNotification('للأسف رفضت إشعارات الأذان');
     }
@@ -140,158 +235,40 @@ export default function PrayersPage({ showNotification }) {
   useEffect(() => {
     if (!timings) return;
 
-    const prayerOrder = [
-      { name: 'الفجر', key: 'Fajr' },
-      { name: 'الشروق', key: 'Sunrise' },
-      { name: 'الظهر', key: 'Dhuhr' },
-      { name: 'العصر', key: 'Asr' },
-      { name: 'المغرب', key: 'Maghrib' },
-      { name: 'العشاء', key: 'Isha' }
-    ];
-
-    const interval = setInterval(() => {
-      const now = new Date();
-
-      let foundNext = null;
-      let minDiff = Infinity;
-      let nextName = '';
-
-      prayerOrder.forEach((p) => {
-        const timeStr = timings[p.key];
-        if (!timeStr) return;
-        const [hStr, mStr] = timeStr.split(':');
-        const pDate = new Date();
-        pDate.setHours(parseInt(hStr, 10), parseInt(mStr, 10), 0, 0);
-
-        const diffFromNowMs = pDate.getTime() - now.getTime();
-        const diffFromNowSecs = Math.abs(Math.floor(diffFromNowMs / 1000));
-        const todayStr = now.toDateString() + '_' + p.key;
-
-        if (diffFromNowSecs < 30 && diffFromNowMs >= -30000 && !adhanPlayedToday[todayStr]) {
-          triggerAdhan(p.name);
-          setAdhanPlayedToday(prev => ({ ...prev, [todayStr]: true }));
-        }
-
-        const warnKey = todayStr + '_warn';
-        if (diffFromNowMs > 0 && diffFromNowMs <= 120000 && diffFromNowMs > 60000 && !adhanPlayedToday[warnKey]) {
-          if (Notification.permission === 'granted') {
-            new Notification('تنبيه قبل الأذان', {
-              body: `باقي دقيقتان على أذان ${p.name}`,
-              icon: '/favicon.svg',
-              silent: true
-            });
-          }
-          showNotification(`⏰ باقي دقيقتان على أذان ${p.name}`);
-          setAdhanPlayedToday(prev => ({ ...prev, [warnKey]: true }));
-        }
-
-        let diff = pDate.getTime() - now.getTime();
-        if (diff <= 0) {
-          pDate.setDate(pDate.getDate() + 1);
-          diff = pDate.getTime() - now.getTime();
-        }
-
-        if (diff < minDiff) {
-          minDiff = diff;
-          foundNext = pDate;
-          nextName = p.name;
-        }
-      });
-
-      if (foundNext) {
-        setNextPrayer({ name: nextName, time: foundNext });
-
-        const diffMs = foundNext.getTime() - now.getTime();
-        const totalSecs = Math.floor(diffMs / 1000);
-        const hrs = Math.floor(totalSecs / 3600);
-        const mins = Math.floor((totalSecs % 3600) / 60);
-        const secs = totalSecs % 60;
-
-        const hrsStr = hrs.toString().padStart(2, '0');
-        const minsStr = mins.toString().padStart(2, '0');
-        const secsStr = secs.toString().padStart(2, '0');
-
-        setTimeRemaining(`${hrsStr}:${minsStr}:${secsStr}`);
+    const updateTimer = () => {
+      const state = computeCountdownState(timings);
+      if (state.nextPrayer) {
+        setNextPrayer(state.nextPrayer);
+        setTimeRemaining(state.timeRemaining);
+        setPrayerProgressPct(state.progressPct || 0);
       }
+    };
 
-    }, 1000);
+    updateTimer();
+    const interval = setInterval(updateTimer, 1000);
 
     return () => clearInterval(interval);
-  }, [timings, adhanPlayedToday, soundEnabled]);
-
-  const triggerAdhan = (prayerName) => {
-
-    if (Notification.permission === 'granted') {
-      new Notification('حان الآن موعد الأذان', {
-        body: `حان الآن موعد أذان ${prayerName} بتوقيتك المحلي.`,
-        icon: '/favicon.svg'
-      });
-    }
-
-    if (soundEnabled && adhanAudioRef.current) {
-      adhanAudioRef.current.currentTime = 0;
-      adhanAudioRef.current.play().catch(e => console.log("Adhan audio play blocked:", e));
-      showNotification(`🕌 حان الآن موعد أذان ${prayerName}`);
-    }
-  };
+  }, [timings]);
 
   const toggleSound = () => {
-    if (soundEnabled) {
-      if (adhanAudioRef.current) adhanAudioRef.current.pause();
-      setSoundEnabled(false);
-      showNotification('تم كتم صوت الأذان');
-    } else {
-      setSoundEnabled(true);
-      showNotification('تم تفعيل صوت الأذان');
-
-      if (adhanAudioRef.current) {
-        adhanAudioRef.current.play().then(() => {
-          adhanAudioRef.current.pause();
-          adhanAudioRef.current.currentTime = 0;
-        }).catch(() => {});
-      }
-    }
+    if (onToggleSound) onToggleSound();
   };
-
-  const [manualRotation, setManualRotation] = useState(0);
-  const isDragging = useRef(false);
-  const startAngle = useRef(0);
-
-  const handleCompassStart = (e) => {
-    if (isMobileCompass) return; 
-    isDragging.current = true;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-    const clientY = e.clientY || (e.touches && e.touches[0].clientY);
-    const angle = Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI);
-    startAngle.current = angle - manualRotation;
-  };
-
-  const handleCompassMove = (e) => {
-    if (!isDragging.current) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const cx = rect.left + rect.width / 2;
-    const cy = rect.top + rect.height / 2;
-    const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-    const clientY = e.clientY || (e.touches && e.touches[0].clientY);
-    const angle = Math.atan2(clientY - cy, clientX - cx) * (180 / Math.PI);
-    setManualRotation(angle - startAngle.current);
-  };
-
-  const handleCompassEnd = () => {
-    isDragging.current = false;
-  };
-
-  const activeHeading = isMobileCompass ? compassHeading : -manualRotation;
-
-  const arrowRotation = qiblaDirection !== null ? (qiblaDirection - activeHeading + 360) % 360 : 0;
 
   if (!coords) {
     return (
       <div className="prayers-page-container">
-        <div className="prayers-header">
+        <button
+          type="button"
+          onClick={requestLocation}
+          className="floating-location-btn"
+          disabled={loading}
+          aria-label="تحديث الموقع"
+          title="تحديث الموقع"
+        >
+          {loading ? <RefreshCw size={19} className="qc-spin" /> : <LocateFixed size={19} />}
+        </button>
+
+        <div className="prayers-header prayers-header-with-float">
           <div className="welcome-title">
             <h1>مواقيت الصلاة والقبلة</h1>
             <p>حدد موقعك لعرض مواعيد الأذان واتجاه القبلة بدقة</p>
@@ -299,9 +276,15 @@ export default function PrayersPage({ showNotification }) {
         </div>
 
         <div className="prayers-setup-card">
-          <div className="setup-icon-wrapper">
+          <button
+            type="button"
+            className="setup-icon-wrapper setup-compass-trigger"
+            onClick={onOpenQibla}
+            aria-label="فتح بوصلة القبلة"
+            title="فتح بوصلة القبلة المتطورة"
+          >
             <Compass size={48} className="pulse-icon" />
-          </div>
+          </button>
           <h2>تفعيل مواقيت الصلاة والقبلة</h2>
           <p>
             يحتاج التطبيق للوصول إلى موقعك الجغرافي لحساب مواقيت الأذن اليومية واتجاه القبلة الخاص بك بدقة متناهية.
@@ -316,8 +299,19 @@ export default function PrayersPage({ showNotification }) {
 
   return (
     <div className="prayers-page-container">
+      {/* Floating Location Refresh Icon — stays completely still on hover */}
+      <button
+        type="button"
+        onClick={requestLocation}
+        className="floating-location-btn"
+        disabled={loading}
+        aria-label="تحديث الموقع"
+        title="تحديث الموقع"
+      >
+        {loading ? <RefreshCw size={19} className="qc-spin" /> : <LocateFixed size={19} />}
+      </button>
 
-      <div className="prayers-header">
+      <div className="prayers-header prayers-header-with-float">
         <div className="welcome-title">
           <h1>مواقيت الصلاة والقبلة</h1>
           <p className="location-badge">
@@ -325,30 +319,39 @@ export default function PrayersPage({ showNotification }) {
             <span>{locationName}</span>
           </p>
         </div>
-        <div className="header-actions">
-          <button onClick={requestLocation} className="option-btn active" disabled={loading}>
-            {loading ? 'جاري التحديث...' : 'تحديث الموقع'}
-          </button>
-        </div>
       </div>
 
-      <div className="prayers-content-grid">
+      <div className="prayers-content-grid single-col">
 
         <div className="adhan-card-section">
 
           {nextPrayer && (
-            <div className="next-prayer-widget">
-              <div className="next-prayer-details">
-                <span className="next-prayer-label">الصلاة القادمة: {nextPrayer.name}</span>
-                <span className="next-prayer-countdown">{timeRemaining}</span>
+            <div className="next-prayer-widget pr26-hero">
+              <div className="pr26-hero-top">
+                <div className="next-prayer-details">
+                  <span className="next-prayer-label">الصلاة القادمة · {nextPrayer.name}</span>
+                  <span className="next-prayer-countdown">{timeRemaining}</span>
+                </div>
+                <div className="next-prayer-preferences">
+                  <button
+                    type="button"
+                    onClick={onOpenQibla}
+                    className="circle-btn qibla-icon-trigger"
+                    title="فتح بوصلة القبلة المتطورة"
+                    aria-label="فتح بوصلة القبلة المتطورة"
+                  >
+                    <Compass size={18} strokeWidth={1.75} />
+                  </button>
+                  <button type="button" onClick={requestNotificationPermission} className="circle-btn pr26-icon-btn" title="تفعيل الإشعارات">
+                    {notificationPermission === 'granted' ? <Bell size={18} strokeWidth={1.75} /> : <BellOff size={18} strokeWidth={1.75} />}
+                  </button>
+                  <button type="button" onClick={toggleSound} className="circle-btn pr26-icon-btn" title="كتم/تفعيل صوت الأذان">
+                    {soundEnabled ? <Volume2 size={18} strokeWidth={1.75} /> : <VolumeX size={18} strokeWidth={1.75} />}
+                  </button>
+                </div>
               </div>
-              <div className="next-prayer-preferences">
-                <button onClick={requestNotificationPermission} className="circle-btn" title="تفعيل الإشعارات">
-                  {notificationPermission === 'granted' ? <Bell size={18} className="glow-icon" /> : <BellOff size={18} />}
-                </button>
-                <button onClick={toggleSound} className="circle-btn" title="كتم/تفعيل صوت الأذان">
-                  {soundEnabled ? <Volume2 size={18} className="glow-icon" /> : <VolumeX size={18} />}
-                </button>
+              <div className="pr26-progress-track" aria-hidden="true">
+                <div className="pr26-progress-fill" style={{ width: `${prayerProgressPct}%` }} />
               </div>
             </div>
           )}
@@ -380,67 +383,6 @@ export default function PrayersPage({ showNotification }) {
               <Clock size={40} />
               <h3>جاري تحميل مواقيت الصلاة...</h3>
             </div>
-          )}
-        </div>
-
-        <div className="qibla-card-section">
-          <div className="qibla-info-header">
-            <h3>تحديد القبلة</h3>
-            {qiblaDirection !== null ? (
-              <p className="qibla-angle-text">زاوية القبلة: {qiblaDirection}° من الشمال</p>
-            ) : (
-              <p className="qibla-angle-text">جاري حساب الزاوية...</p>
-            )}
-          </div>
-
-          <div 
-            className="compass-outer-wrapper"
-            onMouseDown={handleCompassStart}
-            onMouseMove={handleCompassMove}
-            onMouseUp={handleCompassEnd}
-            onMouseLeave={handleCompassEnd}
-            onTouchStart={handleCompassStart}
-            onTouchMove={handleCompassMove}
-            onTouchEnd={handleCompassEnd}
-            style={{ cursor: isMobileCompass ? 'default' : 'grab' }}
-          >
-
-            <div 
-              className="compass-dial"
-              style={{ transform: `rotate(${-activeHeading}deg)` }}
-            >
-              <span className="compass-direction north">N</span>
-              <span className="compass-direction east">E</span>
-              <span className="compass-direction south">S</span>
-              <span className="compass-direction west">W</span>
-              <div className="compass-ticks"></div>
-            </div>
-
-            {qiblaDirection !== null && (
-              <div 
-                className="qibla-pointer"
-                style={{ transform: `rotate(${arrowRotation}deg)` }}
-              >
-                <div className="pointer-arrow"></div>
-                <div className="kaaba-icon-container">
-                  <svg viewBox="0 0 64 64" width="28" height="28" className="kaaba-svg">
-                    <rect x="16" y="16" width="32" height="32" rx="4" fill="#111111" stroke="#f1c40f" strokeWidth="2"/>
-                    <rect x="16" y="24" width="32" height="6" fill="#f1c40f" opacity="0.9"/>
-                    <rect x="28" y="32" width="8" height="10" fill="#f1c40f" opacity="0.3" rx="1"/>
-                  </svg>
-                </div>
-              </div>
-            )}
-
-            <div className="compass-center-cap">
-              <Compass size={28} className="center-compass-icon" />
-            </div>
-          </div>
-
-          {!isMobileCompass && qiblaDirection !== null && (
-            <p className="qibla-guide-hint">
-              اسحب البوصلة لتدويرها ومحاكاة الاتجاه الفعلي للقبلة.
-            </p>
           )}
         </div>
 

@@ -1,32 +1,32 @@
-import React, { useState, useEffect } from 'react';
-import { BookOpen, Radio, Clock, Award, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useState } from 'react';
+import { BookOpen, Radio, Compass, Award, X, ScrollText } from 'lucide-react';
 
 const TOUR_STEPS = [
   {
     icon: BookOpen,
     title: 'القرآن الكريم والمشغل',
-    description: 'استمع لأكثر من 100 قارئ، وتابع القراءة مع التلاوة في نفس الوقت مع التفسير الميسر.',
+    description: 'استمع لـ 18 قارئاً من أشهر قراء العالم الإسلامي مع القراءة والتفسير الميسّر.',
   },
   {
-    icon: BookOpen,
+    icon: ScrollText,
     title: 'الأربعون النووية',
-    description: 'استمتع بقراءة أحاديث الإمام النووي بتصميم مريح وعصري، مع تتبع الأحاديث التي قرأتها.',
+    description: 'اقرأ أحاديث الإمام النووي بتصميم هادئ ومريح مع متابعة ما أتممت قراءته.',
   },
   {
     icon: Radio,
     title: 'إذاعة القرآن الكريم',
-    description: 'استمع للبث المباشر لإذاعة القرآن الكريم من القاهرة على مدار الساعة من قسم السور.',
+    description: 'بث مباشر متواصل لإذاعتي القاهرة ومكة المكرمة بتصميم نقي بدون تشتيت.',
   },
   {
-    icon: Clock,
+    icon: Compass,
     title: 'مواقيت الصلاة والقبلة',
-    description: 'تعرف على مواقيت الصلاة بدقة بناءً على موقعك، مع تحديد اتجاه القبلة أينما كنت.',
+    description: 'مواقيت دقيقة حسب موقعك مع بوصلة قبلة متطورة وميزان توازن للهاتف.',
   },
   {
     icon: Award,
-    title: 'تتبع إنجازاتك',
-    description: 'احصل على أوسمة وشارات كلما تقدمت في حفظ السور وقراءة الأحاديث النبوية.',
-  }
+    title: 'متابعة الإنجازات',
+    description: 'حلقات تقدّم واضحة لمتابعة حفظ السور وقراءة الأحاديث والأوسمة.',
+  },
 ];
 
 export default function OnboardingTour({ onComplete }) {
@@ -34,45 +34,45 @@ export default function OnboardingTour({ onComplete }) {
 
   const handleNext = () => {
     if (currentStep < TOUR_STEPS.length - 1) {
-      setCurrentStep(prev => prev + 1);
+      setCurrentStep((prev) => prev + 1);
     } else {
       onComplete();
     }
   };
 
   const handlePrev = () => {
-    if (currentStep > 0) setCurrentStep(prev => prev - 1);
+    if (currentStep > 0) setCurrentStep((prev) => prev - 1);
   };
 
   const step = TOUR_STEPS[currentStep];
   const Icon = step.icon;
 
   return (
-    <div className="tafsir-overlay">
-      <div className="tour-modal">
-        <button className="tour-close-btn" onClick={onComplete}>
-          <X size={20} />
+    <div className="tr26-overlay">
+      <div className="tr26-modal" role="dialog" aria-modal="true">
+        <button type="button" className="tr26-close" onClick={onComplete} aria-label="إغلاق">
+          <X size={18} />
         </button>
 
-        <div className="tour-content">
-          <div className="tour-icon-wrap">
-            <Icon size={40} color="var(--sage)" />
+        <div className="tr26-body">
+          <div className="tr26-icon-box">
+            <Icon size={32} strokeWidth={1.6} />
           </div>
-          <h2 style={{ fontFamily: 'Tajawal, sans-serif' }}>{step.title}</h2>
-          <p style={{ fontFamily: 'Tajawal, sans-serif' }}>{step.description}</p>
+          <h2>{step.title}</h2>
+          <p>{step.description}</p>
         </div>
 
-        <div className="tour-dots">
+        <div className="tr26-dots" aria-hidden="true">
           {TOUR_STEPS.map((_, i) => (
-            <div key={i} className={`tour-dot ${i === currentStep ? 'active' : ''}`} />
+            <span key={i} className={`tr26-dot ${i === currentStep ? 'active' : ''}`} />
           ))}
         </div>
 
-        <div className="tour-actions">
-          <button className="tour-btn secondary" onClick={handlePrev} disabled={currentStep === 0}>
+        <div className="tr26-actions">
+          <button type="button" className="tr26-btn secondary" onClick={handlePrev} disabled={currentStep === 0}>
             السابق
           </button>
-          <button className="tour-btn primary" onClick={handleNext}>
+          <button type="button" className="tr26-btn primary" onClick={handleNext}>
             {currentStep === TOUR_STEPS.length - 1 ? 'ابدأ الآن' : 'التالي'}
           </button>
         </div>

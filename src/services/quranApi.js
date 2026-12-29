@@ -107,7 +107,7 @@ export const RECITERS = [
     id: 'ar.hanirifai',
     name: 'هاني الرفاعي',
     englishName: 'Hani Ar-Rifai',
-    avatar: './assets/avatar_rifai.png',
+    avatar: './assets/avatar_rifai.png?v=2',
     style: 'Murattal',
     avatarConfig: { bg: '#880e4f', skin: '#f5cba7', beard: '#1a0a00', turbanColor: '#ffffff', turbanType: 'ghutra' }
   },
@@ -153,19 +153,30 @@ export async function fetchSurahList() {
 }
 
 export async function fetchSurahDetail(surahNum, reciterId) {
-  const [arabicRes, translationRes] = await Promise.all([
+  const [arabicRes, translationRes, tafsirRes] = await Promise.all([
     fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/${reciterId}`),
-    fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/en.sahih`)
+    fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/en.sahih`),
+    fetch(`https://api.alquran.cloud/v1/surah/${surahNum}/ar.muyassar`).catch(() => null),
   ]);
   if (!arabicRes.ok) throw new Error('Failed to fetch Arabic recitation');
   if (!translationRes.ok) throw new Error('Failed to fetch translation');
   const arabicData = await arabicRes.json();
   const translationData = await translationRes.json();
+  let tafsirAyahs = [];
+  if (tafsirRes && tafsirRes.ok) {
+    try {
+      const tafsirData = await tafsirRes.json();
+      tafsirAyahs = tafsirData?.data?.ayahs || [];
+    } catch {
+      tafsirAyahs = [];
+    }
+  }
   const surah = arabicData.data;
   const translationAyahs = translationData.data.ayahs;
   surah.ayahs = surah.ayahs.map((ayah, index) => ({
     ...ayah,
-    translation: translationAyahs[index] ? translationAyahs[index].text : ''
+    translation: translationAyahs[index] ? translationAyahs[index].text : '',
+    tafsir: tafsirAyahs[index] ? tafsirAyahs[index].text : ''
   }));
   return surah;
 }

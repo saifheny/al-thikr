@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://saifheny.github.io/al-thikr/sitemap.xml

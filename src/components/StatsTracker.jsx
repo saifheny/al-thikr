@@ -1,100 +1,161 @@
 import React from 'react';
-import { Award, BookOpen, CheckCircle, Heart, Trophy, Target, Zap, Star } from 'lucide-react';
+import { Award, BookOpen, CheckCircle2, Heart, Trophy, Target, Zap, Star, ArrowUpLeft } from 'lucide-react';
+import { getCleanSurahName } from '../services/surahNames';
 
-export default function StatsTracker({ surahs, favorites = [], memorized = [], readHadiths = [], onToggleMemorized, onSelectSurah, setTab }) {
-  const memPct = surahs.length ? Math.round((memorized.length / surahs.length) * 100) : 0;
-  const favPct = surahs.length ? Math.round((favorites.length / surahs.length) * 100) : 0;
-  const hadithPct = Math.round((readHadiths.length / 42) * 100);
-  const memSurahs = surahs.filter(s => memorized.includes(s.number));
+const TOTAL_SURAHS = 114;
+const TOTAL_HADITHS = 42;
+
+function ProgressRing({ value, max, size = 78, stroke = 6, accent = '#e2e8f0', track = 'rgba(255,255,255,0.1)' }) {
+  const r = (size - stroke) / 2;
+  const c = 2 * Math.PI * r;
+  const pct = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+  const offset = c * (1 - pct);
+
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="st26-ring-svg" aria-hidden="true">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={track} strokeWidth={stroke} />
+      <circle
+        cx={size / 2}
+        cy={size / 2}
+        r={r}
+        fill="none"
+        stroke={accent}
+        strokeWidth={stroke}
+        strokeLinecap="round"
+        strokeDasharray={c}
+        strokeDashoffset={offset}
+        transform={`rotate(-90 ${size / 2} ${size / 2})`}
+      />
+    </svg>
+  );
+}
+
+export default function StatsTracker({
+  surahs = [],
+  favorites = [],
+  memorized = [],
+  readHadiths = [],
+  onToggleMemorized,
+  onSelectSurah,
+  setTab,
+}) {
+  const totalSurahs = surahs.length || TOTAL_SURAHS;
+  const memPct = totalSurahs ? Math.round((memorized.length / totalSurahs) * 100) : 0;
+  const hadithPct = Math.round((readHadiths.length / TOTAL_HADITHS) * 100);
+  const memSurahs = surahs.filter((s) => memorized.includes(s.number));
 
   const badges = [
-    { icon: Heart, label: 'محب القرآن', gradient: 'linear-gradient(135deg,#ff6b9d,#ffc3e0)', unlocked: favorites.length > 0 },
-    { icon: Target, label: 'بداية الحفظ', gradient: 'linear-gradient(135deg,#667eea,#a8c8ff)', unlocked: memorized.length > 0 },
-    { icon: BookOpen, label: 'طالب حديث', gradient: 'linear-gradient(135deg,#43e97b,#38f9d7)', unlocked: readHadiths.length > 0 },
-    { icon: Zap, label: 'مُثابر', gradient: 'linear-gradient(135deg,#f6d365,#fda085)', unlocked: memorized.length >= 10 || readHadiths.length >= 10 },
-    { icon: Trophy, label: 'حافظ', gradient: 'linear-gradient(135deg,#a8edea,#fed6e3)', unlocked: memorized.length >= 30 },
-    { icon: Star, label: 'عالم بالنووية', gradient: 'linear-gradient(135deg,#ffd700,#ff8c00)', unlocked: readHadiths.length >= 42 },
+    { icon: Heart, label: 'محب القرآن', unlocked: favorites.length > 0 },
+    { icon: Target, label: 'بداية الحفظ', unlocked: memorized.length > 0 },
+    { icon: BookOpen, label: 'طالب حديث', unlocked: readHadiths.length > 0 },
+    { icon: Zap, label: 'مثابر', unlocked: memorized.length >= 10 || readHadiths.length >= 10 },
+    { icon: Trophy, label: 'حافظ', unlocked: memorized.length >= 30 },
+    { icon: Star, label: 'ختم النووية', unlocked: readHadiths.length >= TOTAL_HADITHS },
   ];
 
   return (
-    <div className="stats-page">
-      <div className="welcome-title">
-        <h1><Trophy size={22} color="#f39c12" style={{ verticalAlign: 'middle', marginLeft: '0.4rem' }} />متابعة الإنجازات</h1>
-        <p>تابع تقدمك في التلاوة والحفظ وقراءة الأحاديث</p>
-      </div>
+    <div className="st26-page">
+      <header className="st26-header">
+        <h1>الإنجازات</h1>
+      </header>
 
-      <div className="stats-row">
-        <div className="stat-chip green">
-          <Award size={18} />
-          <div>
-            <span className="stat-chip-val">{memPct}%</span>
-            <span className="stat-chip-lbl">مُحفظ</span>
+      {/* Hero Bento Progress Rings */}
+      <section className="st26-rings-grid">
+        <div className="st26-hero-card">
+          <div className="st26-ring-box">
+            <ProgressRing value={memorized.length} max={totalSurahs} accent="#f1f5f9" />
+            <span className="st26-ring-num">{memPct}%</span>
           </div>
-          <div className="stat-chip-bar"><div style={{ width: `${memPct}%`, background: '#1abc9c' }} /></div>
-        </div>
-        <div className="stat-chip" style={{ background: 'var(--sage-light)', color: 'var(--sage-dark)' }}>
-          <BookOpen size={18} />
-          <div>
-            <span className="stat-chip-val">{readHadiths.length} / 42</span>
-            <span className="stat-chip-lbl">أحاديث مقروءة</span>
+          <div className="st26-hero-meta">
+            <span className="st26-hero-title">الحفظ</span>
+            <span className="st26-hero-sub">{memorized.length} / {totalSurahs}</span>
           </div>
-          <div className="stat-chip-bar"><div style={{ width: `${hadithPct}%`, background: 'var(--sage)' }} /></div>
         </div>
-        <div className="stat-chip blue">
-          <CheckCircle size={18} />
-          <div>
-            <span className="stat-chip-val">{memorized.length}</span>
-            <span className="stat-chip-lbl">محفوظات</span>
-          </div>
-          <div className="stat-chip-bar"><div style={{ width: `${memPct}%`, background: '#3498db' }} /></div>
-        </div>
-      </div>
 
-      <div>
-        <h3 className="section-title" style={{ fontFamily: 'Tajawal, sans-serif' }}><Star size={16} /> الأوسمة</h3>
-        <div className="badges-row">
+        <div className="st26-hero-card">
+          <div className="st26-ring-box">
+            <ProgressRing value={readHadiths.length} max={TOTAL_HADITHS} accent="#93c5ab" />
+            <span className="st26-ring-num">{hadithPct}%</span>
+          </div>
+          <div className="st26-hero-meta">
+            <span className="st26-hero-title">الأربعون النووية</span>
+            <span className="st26-hero-sub">{readHadiths.length} / {TOTAL_HADITHS}</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Compact Secondary Counters */}
+      <section className="st26-mini-stats">
+        <div className="st26-mini-card">
+          <Heart size={16} strokeWidth={1.7} />
+          <span className="st26-mini-val">{favorites.length}</span>
+          <span className="st26-mini-lbl">المفضلة</span>
+        </div>
+        <div className="st26-mini-card">
+          <Award size={16} strokeWidth={1.7} />
+          <span className="st26-mini-val">{badges.filter((b) => b.unlocked).length} / {badges.length}</span>
+          <span className="st26-mini-lbl">الأوسمة</span>
+        </div>
+      </section>
+
+      {/* Metallic Platinum Badges Grid */}
+      <section className="st26-section">
+        <h2 className="st26-section-title">الأوسمة</h2>
+        <div className="st26-badges-grid">
           {badges.map((b, i) => (
-            <div key={i} className={`badge-chip ${b.unlocked ? 'unlocked' : 'locked'}`}>
-              <div className="badge-icon-wrap" style={{ background: b.unlocked ? b.gradient : undefined }}>
-                <b.icon size={16} color={b.unlocked ? '#fff' : undefined} />
+            <div key={i} className={`st26-badge-card ${b.unlocked ? 'is-unlocked' : 'is-locked'}`}>
+              <div className="st26-badge-icon">
+                <b.icon size={18} strokeWidth={1.7} />
               </div>
-              <span style={{ fontFamily: 'Tajawal, sans-serif', fontWeight: 600 }}>{b.label}</span>
+              <span>{b.label}</span>
             </div>
           ))}
         </div>
-      </div>
+      </section>
 
-      <div>
-        <h3 className="section-title" style={{ fontFamily: 'Tajawal, sans-serif' }}><CheckCircle size={16} color="var(--accent-sage)" /> السور المحفوظة</h3>
+      {/* Memorized Surahs */}
+      <section className="st26-section">
+        <h2 className="st26-section-title">السور المحفوظة</h2>
         {memSurahs.length === 0 ? (
-          <div className="empty-state" style={{ padding: '1.5rem' }}>
-            <BookOpen size={36} strokeWidth={1.5} />
-            <p style={{ fontFamily: 'Tajawal, sans-serif' }}>لم تحفظ أي سورة بعد</p>
+          <div className="st26-empty">
+            <BookOpen size={30} strokeWidth={1.4} />
+            <p>لم تسجل سورة محفوظة بعد</p>
           </div>
         ) : (
-          <div className="memorized-list">
-            {memSurahs.map(s => (
-              <div key={s.number} className="memorized-item">
-                <div className="memorized-info">
-                  <span className="surah-number" style={{ width: 30, height: 30, fontSize: '0.75rem' }}>{s.number}</span>
-                  <div>
-                    <h4 style={{ fontSize: '0.9rem', fontWeight: 700 }}>{s.name}</h4>
-                    <p style={{ fontSize: '0.7rem', color: 'var(--text2)' }}>{s.englishName} • {s.numberOfAyahs} آية</p>
+          <div className="st26-mem-list">
+            {memSurahs.map((s) => (
+              <div key={s.number} className="st26-mem-row">
+                <button
+                  type="button"
+                  className="st26-mem-main"
+                  onClick={() => {
+                    onSelectSurah(s.number);
+                    setTab('player');
+                  }}
+                >
+                  <span className="st26-mem-num">{s.number}</span>
+                  <div className="st26-mem-info">
+                    <span className="st26-mem-name">{getCleanSurahName(s)}</span>
+                    <span className="st26-mem-sub">
+                      {s.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} · {s.numberOfAyahs} آية
+                    </span>
                   </div>
-                </div>
-                <div style={{ display: 'flex', gap: '0.4rem' }}>
-                  <button className="action-pill" onClick={() => { onSelectSurah(s.number); setTab('player'); }}>
-                    <BookOpen size={13} /> تلاوة
-                  </button>
-                  <button className="memorized-btn active" onClick={() => onToggleMemorized(s.number)}>
-                    <CheckCircle size={18} fill="currentColor" />
-                  </button>
-                </div>
+                  <ArrowUpLeft size={15} className="st26-mem-arrow" />
+                </button>
+                <button
+                  type="button"
+                  className="st26-mem-check"
+                  onClick={() => onToggleMemorized(s.number)}
+                  title="إزالة من المحفوظات"
+                  aria-label="إزالة من المحفوظات"
+                >
+                  <CheckCircle2 size={20} strokeWidth={1.8} />
+                </button>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }

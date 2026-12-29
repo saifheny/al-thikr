@@ -1,9 +1,11 @@
-import React, { useState } from 'react';
-import { Search, BookOpen, Star, X, Radio } from 'lucide-react';
+import React, { useState, useRef, useEffect } from 'react';
+import { Search, X, Mic, ChevronLeft, Radio } from 'lucide-react';
 import { GoldenPinIcon } from './GoldenPin';
+import SearchEmptyState from './SearchEmptyState';
+import { getCleanSurahName, stripArabicDiacritics } from '../services/surahNames';
 
 export default function Dashboard({
-  surahs,
+  surahs = [],
   activeSurah,
   activeReciter,
   onSelectSurah,
@@ -11,158 +13,285 @@ export default function Dashboard({
   onTogglePinSurah,
   favorites = [],
   setTab,
-  onPlayRadio
+  scrollTop = 0,
+  onSearchEmptyChange,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterType, setFilterType] = useState('all');
+  const [filterType, setFilterType] = useState('all'); // all | meccan | medinan
+  const [isListening, setIsListening] = useState(false);
+  const recognitionRef = useRef(null);
+
+  const voiceSupported =
+    typeof window !== 'undefined' &&
+    (window.SpeechRecognition || window.webkitSpeechRecognition);
+
+  useEffect(() => {
+    return () => {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // Ignore unmount stop errors
+        }
+      }
+      onSearchEmptyChange?.(false);
+    };
+  }, [onSearchEmptyChange]);
+
+  const toggleVoiceSearch = () => {
+    const SpeechRec =
+      typeof window !== 'undefined' &&
+      (window.SpeechRecognition || window.webkitSpeechRecognition);
+    if (!SpeechRec) return;
+
+    if (isListening && recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      setIsListening(false);
+      return;
+    }
+
+    try {
+      const recognition = new SpeechRec();
+      recognition.lang = 'ar-EG';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => setIsListening(true);
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        setSearchQuery(transcript.trim());
+      };
+      recognition.onerror = () => setIsListening(false);
+      recognition.onend = () => setIsListening(false);
+
+      recognitionRef.current = recognition;
+      recognition.start();
+    } catch {
+      setIsListening(false);
+    }
+  };
+
+  const trimmedQuery = searchQuery.trim();
+  const isSearching = trimmedQuery.length > 0;
+  const normQuery = stripArabicDiacritics(trimmedQuery).toLowerCase();
 
   const filteredSurahs = surahs.filter((surah) => {
-    const query = searchQuery.trim().toLowerCase();
+    const cleanName = getCleanSurahName(surah);
+    const normClean = stripArabicDiacritics(cleanName).toLowerCase();
     const matchesSearch =
-      !query ||
-      surah.englishName.toLowerCase().includes(query) ||
-      surah.name.includes(query) ||
-      surah.number.toString() === query;
+      !isSearching ||
+      normClean.includes(normQuery) ||
+      surah.englishName.toLowerCase().includes(normQuery) ||
+      surah.number.toString() === trimmedQuery;
 
     if (!matchesSearch) return false;
-    if (filterType === 'meccan') return surah.revelationType === 'Meccan';
-    if (filterType === 'medinan') return surah.revelationType === 'Medinan';
-    if (filterType === 'favorites') return favorites.includes(surah.number);
-    if (filterType === 'pinned') return pinnedSurahs.includes(surah.number);
+    if (!isSearching) {
+      if (filterType === 'meccan') return surah.revelationType === 'Meccan';
+      if (filterType === 'medinan') return surah.revelationType === 'Medinan';
+    }
     return true;
   });
 
   const pinned = filteredSurahs.filter((s) => pinnedSurahs.includes(s.number));
   const unpinned = filteredSurahs.filter((s) => !pinnedSurahs.includes(s.number));
-  const ordered = [...pinned, ...unpinned];
+  const noResults = isSearching && pinned.length === 0 && unpinned.length === 0;
+  const showFloatingBar = scrollTop >= 60 || isSearching || isListening;
+
+  useEffect(() => {
+    onSearchEmptyChange?.(noResults);
+  }, [noResults, onSearchEmptyChange]);
+
+  const handleClearSearch = () => {
+    setSearchQuery('');
+  };
+
+  const renderSurahCard = (surah) => {
+    const isPlayingNow = activeSurah && activeSurah.number === surah.number;
+    const isPinnedSurah = pinnedSurahs.includes(surah.number);
+    const isFav = favorites.includes(surah.number);
+    const typeLabel = surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية';
+    const cleanTitle = getCleanSurahName(surah);
+
+    return (
+      <div
+        key={surah.number}
+        className={`ds-surah-card ${isPlayingNow ? 'is-active' : ''} ${isPinnedSurah ? 'is-pinned' : ''}`}
+        onClick={() => {
+          onSelectSurah(surah.number);
+          setTab('player');
+        }}
+      >
+        <div className="ds-surah-right">
+          <span className={`ds-surah-num ${isPlayingNow ? 'is-active' : ''} ${isPinnedSurah ? 'is-pinned' : ''}`}>
+            {surah.number}
+          </span>
+          <div className="ds-surah-names">
+            <span className="ds-surah-ar">{cleanTitle}</span>
+            <div className="ds-surah-meta-row">
+              <span className="ds-surah-type">{typeLabel}</span>
+              <span className="ds-meta-dot" aria-hidden="true">·</span>
+              <span className="ds-surah-ayahs">{surah.numberOfAyahs} آية</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="ds-surah-actions">
+          {isFav && <span className="ds-fav-dot" title="في المفضلة" />}
+          <button
+            type="button"
+            className={`rc-pin-pill ds-pin-btn ${isPinnedSurah ? 'is-pinned' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onTogglePinSurah(surah.number);
+            }}
+            title={isPinnedSurah ? 'إلغاء التثبيت' : 'تثبيت في الأعلى'}
+            aria-label={isPinnedSurah ? 'إلغاء التثبيت' : 'تثبيت في الأعلى'}
+          >
+            <GoldenPinIcon pinned={isPinnedSurah} size={16} />
+          </button>
+        </div>
+      </div>
+    );
+  };
 
   return (
-    <div className="dashboard-container">
-      {/* 1. Radio Widget (Half Size, links to Radio Page) */}
-      <div className="radio-widget-banner" onClick={() => setTab('radio')}>
-        <div className="radio-widget-info">
-          <div className="radio-widget-icon">
-            <Radio size={24} />
-          </div>
-          <div>
-            <h3>إذاعة القرآن الكريم</h3>
-            <p>من مكة والقاهرة • بث مباشر</p>
-          </div>
-        </div>
-        <button className="radio-widget-btn">
-          تشغيل
-        </button>
-      </div>
-
-      {/* 2. Surah Catalog Header */}
-      <div className="dashboard-header">
-        <div className="welcome-title">
-          <h1>فهرس السور الشريفة</h1>
-          <p>بصوت فضيلة الشيخ {activeReciter.name}</p>
-        </div>
-        <div className="search-bar-container">
+    <div className={`ds-page ${noResults ? 'is-search-empty' : ''}`}>
+      {/* 2026 Floating Sticky Search Capsule (at top) */}
+      <div className={`ds-search-sticky ${showFloatingBar ? 'is-scrolled' : ''}`}>
+        <div className={`rc-floating-search ds-search-box ${isListening ? 'is-listening' : ''}`}>
+          <Search size={17} className="rc-search-icon" />
           <input
             type="text"
-            className="search-input"
-            placeholder="ابحث باسم السورة أو رقمها..."
+            className="rc-search-input"
+            placeholder={isListening ? 'تحدث الآن' : 'ابحث هنا'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
+            aria-label="ابحث عن سورة"
           />
-          <Search size={16} className="search-icon" />
           {searchQuery && (
             <button
-              className="search-clear-btn"
-              onClick={() => setSearchQuery('')}
-              title="مسح"
+              type="button"
+              className="rc-search-clear"
+              onClick={handleClearSearch}
+              aria-label="مسح البحث"
             >
               <X size={14} />
+            </button>
+          )}
+          {voiceSupported && (
+            <button
+              type="button"
+              className={`rc-voice-btn ${isListening ? 'is-active' : ''}`}
+              onClick={toggleVoiceSearch}
+              aria-label={isListening ? 'إيقاف البحث الصوتي' : 'البحث بالصوت'}
+            >
+              {isListening ? (
+                <span className="rc-voice-waves" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              ) : (
+                <Mic size={16} />
+              )}
             </button>
           )}
         </div>
       </div>
 
-      {/* 3. Filter Pills */}
-      <div className="filter-row">
-        {[
-          { key: 'all', label: 'جميع السور' },
-          { key: 'meccan', label: 'مكية' },
-          { key: 'medinan', label: 'مدنية' },
-          { key: 'pinned', label: `المثبتة (${pinnedSurahs.length})` },
-          { key: 'favorites', label: `المفضلة (${favorites.length})` }
-        ].map((t) => (
+      {/* Hide Radio Bento & Filter Row completely while searching */}
+      {!isSearching && (
+        <>
           <button
-            key={t.key}
-            className={`option-btn ${filterType === t.key ? 'active' : ''}`}
-            onClick={() => setFilterType(t.key)}
+            type="button"
+            className="ds-radio-bento"
+            onClick={() => setTab('radio')}
           >
-            {t.label}
-          </button>
-        ))}
-      </div>
+            <div className="ds-radio-bento-glow" aria-hidden="true" />
+            <div className="ds-radio-icon-box" aria-hidden="true">
+              <Radio size={23} strokeWidth={1.8} />
+            </div>
 
-      {/* 4. Surah Grid */}
-      {ordered.length === 0 ? (
-        <div className="empty-state">
-          <BookOpen size={40} strokeWidth={1.5} />
-          <h3>لا توجد نتائج مطابقة</h3>
-          <p>جرب البحث بطريقة أخرى أو قم بتغيير التصفية المختارة.</p>
-          <button
-            className="option-btn active"
-            onClick={() => {
-              setSearchQuery('');
-              setFilterType('all');
-            }}
-            style={{ marginTop: '0.5rem' }}
-          >
-            عرض الكل
-          </button>
-        </div>
-      ) : (
-        <div className="surah-grid">
-          {ordered.map((surah) => {
-            const isPlayingNow = activeSurah && activeSurah.number === surah.number;
-            const isFav = favorites.includes(surah.number);
-            const isPinnedSurah = pinnedSurahs.includes(surah.number);
-
-            return (
-              <div
-                key={surah.number}
-                className={`surah-card ${isPlayingNow ? 'active' : ''} ${isPinnedSurah ? 'pinned-gold' : ''}`}
-                onClick={() => {
-                  onSelectSurah(surah.number);
-                  setTab('player');
-                }}
-              >
-                <div className="surah-meta">
-                  <span className="surah-number">{surah.number}</span>
-                  <div className="surah-info">
-                    <span className="surah-title-en">{surah.englishName}</span>
-                    <span className="surah-details">
-                      {surah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} &middot; {surah.numberOfAyahs} آية
-                    </span>
-                  </div>
-                </div>
-
-                <div className="surah-card-actions">
-                  {isPinnedSurah && <span className="pinned-golden-tag">مثبتة</span>}
-                  <span className="surah-title-ar">{surah.name.replace('سُورَةُ ', '')}</span>
-
-                  <button
-                    className={`golden-pin-action-btn ${isPinnedSurah ? 'active' : ''}`}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onTogglePinSurah(surah.number);
-                    }}
-                    title={isPinnedSurah ? 'إلغاء تثبيت السورة' : 'تثبيت السورة في الأعلى'}
-                  >
-                    <GoldenPinIcon pinned={isPinnedSurah} size={15} />
-                  </button>
-
-                  {isFav && <Star size={13} fill="#d4af37" color="#d4af37" />}
-                </div>
+            <div className="ds-radio-content">
+              <div className="ds-radio-title-row">
+                <h3>إذاعة القرآن الكريم</h3>
+                <span className="ds-radio-live-chip">
+                  <span className="ds-radio-live-dot" />
+                  مباشر
+                </span>
               </div>
-            );
-          })}
+              <div className="ds-radio-sub-row">
+                <span>مكة</span>
+                <span className="ds-sub-dot">·</span>
+                <span>القاهرة</span>
+                <span className="ds-mini-eq" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              </div>
+            </div>
+
+            <span className="rc-hadith-arrow" aria-hidden="true">
+              <ChevronLeft size={18} />
+            </span>
+          </button>
+
+          <div className="ds-segmented-wrap">
+            <div className="ds-segmented" role="tablist" aria-label="تصفية السور">
+              {[
+                { key: 'all', label: 'الكل' },
+                { key: 'meccan', label: 'مكية' },
+                { key: 'medinan', label: 'مدنية' },
+              ].map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={filterType === item.key}
+                  className={`ds-seg-btn ${filterType === item.key ? 'active' : ''}`}
+                  onClick={() => setFilterType(item.key)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            {activeReciter && (
+              <span className="ds-reciter-chip" title={activeReciter.name}>
+                {activeReciter.name}
+              </span>
+            )}
+          </div>
+        </>
+      )}
+
+      {/* Results or Ultra-Clean Focus Empty State */}
+      {noResults ? (
+        <SearchEmptyState onClear={handleClearSearch} />
+      ) : (
+        <div className="ds-grid-sections">
+          {pinned.length > 0 && (
+            <div className="surah-grid ds-surah-grid">
+              {pinned.map(renderSurahCard)}
+            </div>
+          )}
+          {pinned.length > 0 && unpinned.length > 0 && (
+            <div className="rc-section-divider" aria-hidden="true" />
+          )}
+          {unpinned.length > 0 && (
+            <div className="surah-grid ds-surah-grid">
+              {unpinned.map(renderSurahCard)}
+            </div>
+          )}
         </div>
       )}
     </div>

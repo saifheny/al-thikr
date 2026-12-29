@@ -16,7 +16,7 @@ export default function CenteredLoader({
           <div className="spinner-app-logo">
             <img
               src="./icon-192.png"
-              alt="الذكر الحكيم"
+              alt="أنا مؤمن"
               onError={(e) => {
                 e.currentTarget.onerror = null;
                 e.currentTarget.src = './custom-icon.jpg';

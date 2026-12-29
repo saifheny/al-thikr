@@ -1,16 +1,28 @@
-import React, { useState, useRef, useMemo } from 'react';
+import React, { useState, useRef, useMemo, useId } from 'react';
 import {
-  Play, Pause, SkipForward, SkipBack, Download, Repeat,
+  Play, Pause, SkipForward, SkipBack, Repeat, Repeat1,
   ChevronUp, ChevronDown, BookOpen, Languages,
-  Heart, BookmarkCheck, X, Sparkles
+  Heart, BookmarkCheck, X, Sparkles, Timer, Gauge, ArrowUp
 } from 'lucide-react';
 import { GoldenPinIcon } from './GoldenPin';
+import { getCleanSurahName } from '../services/surahNames';
 
-function WavyProgress({ progressPct, duration, currentTime, onSeek }) {
+function formatTimerShort(secs) {
+  if (!secs || secs <= 0) return '';
+  const m = Math.floor(secs / 60);
+  const s = secs % 60;
+  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+}
+
+function WavyProgress({ progressPct, duration, currentTime, onSeek, mini = false }) {
   const containerRef = useRef(null);
-  const W = 280; 
-  const H = 28;
-  const amplitude = 4;
+  const clipId = useId().replace(/:/g, '');
+  const isDraggingRef = useRef(false);
+  const [dragPct, setDragPct] = useState(null);
+
+  const W = 280;
+  const H = mini ? 22 : 30;
+  const amplitude = mini ? 2.5 : 3.5;
   const frequency = 0.055;
 
   const wavePath = useMemo(() => {
@@ -20,71 +32,183 @@ function WavyProgress({ progressPct, duration, currentTime, onSeek }) {
       d += ` L${x},${y}`;
     }
     return d;
-  }, []);
+  }, [H, amplitude]);
 
-  const fillWidth = (progressPct / 100) * W;
+  const validDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
+  const displayedPct = dragPct !== null ? dragPct : Math.max(0, Math.min(100, progressPct || 0));
+  const fillWidth = (displayedPct / 100) * W;
   const knobY = H / 2 + Math.sin(fillWidth * frequency) * amplitude;
+  const displayedTime = dragPct !== null && validDuration ? (dragPct / 100) * validDuration : currentTime;
 
   const formatTime = (secs) => {
-    if (!secs || isNaN(secs)) return '00:00';
+    if (!secs || !Number.isFinite(secs) || secs < 0) return '00:00';
     const m = Math.floor(secs / 60);
     const s = Math.floor(secs % 60);
     return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
   };
 
-  const handleClick = (e) => {
-    if (!containerRef.current) return;
+  const getRatioFromClientX = (clientX) => {
+    if (!containerRef.current) return null;
     const rect = containerRef.current.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    onSeek(ratio * duration);
+    if (rect.width <= 0) return null;
+    return Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  };
+
+  const handlePointerDown = (e) => {
+    if (!validDuration) return;
+    isDraggingRef.current = true;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore browsers without pointer capture
+    }
+    const ratio = getRatioFromClientX(e.clientX);
+    if (ratio !== null) setDragPct(ratio * 100);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!isDraggingRef.current || !validDuration) return;
+    const ratio = getRatioFromClientX(e.clientX);
+    if (ratio !== null) setDragPct(ratio * 100);
+  };
+
+  const finishScrub = (e) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore release errors
+    }
+    const ratio = getRatioFromClientX(e.clientX);
+    const finalPct = ratio !== null ? ratio * 100 : dragPct;
+    setDragPct(null);
+    if (validDuration && finalPct !== null) {
+      onSeek((finalPct / 100) * validDuration);
+    }
   };
 
   return (
-    <div className="progress-section">
-      <div ref={containerRef} className="wavy-progress-container" onClick={handleClick}>
+    <div className={`progress-section ${mini ? 'is-mini' : ''}`} dir="ltr">
+      <div
+        ref={containerRef}
+        className={`wavy-progress-container ${mini ? 'is-mini' : ''} ${dragPct !== null ? 'is-scrubbing' : ''}`}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishScrub}
+        onPointerCancel={finishScrub}
+        role="slider"
+        aria-label="شريط وقت التلاوة"
+        aria-valuemin={0}
+        aria-valuemax={Math.round(validDuration)}
+        aria-valuenow={Math.round(displayedTime || 0)}
+      >
         <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" width="100%" height={H}>
           <defs>
-            <clipPath id="waveClip">
+            <clipPath id={`waveClip-${clipId}`}>
               <rect x="0" y="0" width={fillWidth} height={H} />
             </clipPath>
           </defs>
 
-          <path d={wavePath} stroke="var(--progress-track)" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+          <path d={wavePath} stroke="var(--progress-track)" strokeWidth={mini ? '3' : '3.5'} fill="none" strokeLinecap="round" />
 
-          <path d={wavePath} stroke="var(--accent-sage)" strokeWidth="3.5" fill="none"
-            strokeLinecap="round" clipPath="url(#waveClip)" />
+          <path
+            d={wavePath}
+            stroke="var(--accent-sage)"
+            strokeWidth={mini ? '3' : '3.5'}
+            fill="none"
+            strokeLinecap="round"
+            clipPath={`url(#waveClip-${clipId})`}
+          />
 
-          {fillWidth > 2 && (
-            <circle cx={fillWidth} cy={knobY} r="5.5" fill="var(--accent-sage-dark)" />
-          )}
+          <circle
+            cx={Math.max(5.5, Math.min(W - 5.5, fillWidth))}
+            cy={knobY}
+            r={dragPct !== null ? 6.5 : mini ? 5 : 6}
+            fill="var(--accent-sage-dark)"
+          />
         </svg>
       </div>
-      <div className="progress-time-labels">
-        <span>{formatTime(currentTime)}</span>
-        <span>{formatTime(duration)}</span>
+      <div className="progress-time-labels" dir="ltr">
+        <span>{formatTime(displayedTime)}</span>
+        <span>{formatTime(validDuration)}</span>
       </div>
     </div>
   );
 }
 
-const MushafIllustration = ({ isPlaying }) => (
-  <div className={`mushaf-illustration-wrapper ${isPlaying ? 'pulse-mushaf' : ''}`} style={{ color: 'var(--accent-sage-dark)', opacity: 0.8, display: 'flex', justifyContent: 'center', alignItems: 'center', height: '150px' }}>
-    <BookOpen size={100} strokeWidth={1} />
+const SurahArtworkCard = ({ surahNumber, title, isPlaying }) => (
+  <div className={`pl26-artwork ${isPlaying ? 'is-playing' : ''}`}>
+    <div className="pl26-artwork-arch" aria-hidden="true" />
+    <span className="pl26-artwork-num">{String(surahNumber || '').padStart(2, '0')}</span>
+    <span className="pl26-artwork-title">{title}</span>
+    <div className={`pl26-artwork-eq ${isPlaying ? 'active' : ''}`} aria-hidden="true">
+      <span />
+      <span />
+      <span />
+      <span />
+      <span />
+    </div>
   </div>
 );
 
 export default function Player({
   activeSurah, activeReciter, isPlaying, currentTime, duration,
   speed, activeAyahIndex, onPlayPause, onNext, onPrev, onSpeedChange,
-  onSeek, isLoopSurah, isLoopAyah, onToggleLoopSurah, onToggleLoopAyah,
-  onDownload, sheetOpen, setSheetOpen, showTranslation, setShowTranslation,
+  onSeek, isLoopSurah, isLoopAyah, onSetLoopMode,
+  sleepRemainingSec = 0, onSetSleepTimer,
+  sheetOpen, setSheetOpen, showTranslation, setShowTranslation,
   isMobile, isFavorite, onToggleFavorite, isMemorized, onToggleMemorized, onAyahClick,
-  isPinned, onTogglePin,
-  downloadProgress, isCached, onClose, onOpenTafsir
+  isPinned, onTogglePin, onClose, onOpenTafsir
 }) {
-  const [showSpeedMenu, setShowSpeedMenu] = useState(false);
+  const [showPlaybackSheet, setShowPlaybackSheet] = useState(false);
+  const [selectedSleepMin, setSelectedSleepMin] = useState(0);
   const [fontSize, setFontSize] = useState(1.55);
+  const [readerFooterVisible, setReaderFooterVisible] = useState(true);
+  const [showReaderScrollTop, setShowReaderScrollTop] = useState(false);
+  const readerScrollRef = useRef(null);
+  const readerLastScrollRef = useRef(0);
   const progressPct = duration ? (currentTime / duration) * 100 : 0;
+
+  const cleanSurahTitle = getCleanSurahName(activeSurah);
+
+  const handleCloseReader = () => {
+    setShowPlaybackSheet(false);
+    setReaderFooterVisible(true);
+    setShowReaderScrollTop(false);
+    setSheetOpen(false);
+  };
+
+  const handleOpenReader = () => {
+    setReaderFooterVisible(true);
+    setSheetOpen(true);
+    if (readerScrollRef.current) {
+      readerLastScrollRef.current = readerScrollRef.current.scrollTop;
+    }
+  };
+
+  const handleReaderScroll = (e) => {
+    const st = e.currentTarget.scrollTop;
+    const delta = st - readerLastScrollRef.current;
+    setShowReaderScrollTop(st > 180);
+
+    if (st < 60) {
+      setReaderFooterVisible(true);
+    } else if (delta > 6 && st > 85) {
+      setReaderFooterVisible(false);
+    } else if (delta < -4) {
+      setReaderFooterVisible(true);
+    }
+    readerLastScrollRef.current = st;
+  };
+
+  const handleReaderScrollTop = () => {
+    if (readerScrollRef.current) {
+      readerScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  const loopMode = isLoopAyah ? 'ayah' : isLoopSurah ? 'surah' : 'off';
 
   if (!activeSurah) {
     return (
@@ -98,81 +222,157 @@ export default function Player({
     );
   }
 
-  const Controls = ({ compact }) => {
-    const isDownloading = downloadProgress && downloadProgress.surahNum === activeSurah.number;
-    const downloadPercent = isDownloading 
-      ? Math.round((downloadProgress.current / downloadProgress.total) * 100)
-      : 0;
+  const Controls = ({ compact, mini = false }) => {
+    const btnSize = mini ? 46 : compact ? 58 : 56;
+    const iconSize = mini ? 22 : 25;
+    const playIconSize = mini ? 21 : 25;
+    const hasCustomSettings = loopMode !== 'off' || sleepRemainingSec > 0;
 
     return (
-      <div className="controls-wrapper">
+      <div className={`controls-wrapper ${mini ? 'is-mini' : ''}`}>
         <WavyProgress
           progressPct={progressPct}
           duration={duration}
           currentTime={currentTime}
           onSeek={onSeek}
+          mini={mini}
         />
-        <div className={compact ? 'compact-controls' : 'player-controls'}>
-          {isDownloading ? (
-            <button className="ctrl-btn downloading" title={`جاري التحميل... ${downloadPercent}%`} disabled style={{ position: 'relative', color: 'var(--sage)' }}>
-              <span style={{ fontSize: '0.68rem', fontWeight: 'bold' }}>
-                {downloadPercent}%
-              </span>
-            </button>
-          ) : isCached ? (
-            <button className="ctrl-btn cached" onClick={onDownload} title="تم التحميل للاستماع دون اتصال. اضغط لإعادة التحميل" style={{ color: 'var(--sage)' }}>
-              <BookmarkCheck size={22} className="glow-icon" />
-            </button>
-          ) : (
-            <button className="ctrl-btn" onClick={onDownload} title="تحميل للاستماع دون اتصال">
-              <Download size={22} />
-            </button>
-          )}
-
-          <button className="ctrl-btn" onClick={onPrev}>
-            <SkipBack size={compact ? 26 : 26} fill="currentColor" />
+        <div className={`${compact ? 'compact-controls' : 'player-controls'} ${mini ? 'is-mini' : ''}`}>
+          <button
+            type="button"
+            className={`ctrl-btn speed-chip-btn ${speed !== 1 ? 'active' : ''}`}
+            onClick={() => setShowPlaybackSheet(true)}
+            title="سرعة التلاوة ومؤقت النوم"
+            aria-label="سرعة التلاوة"
+          >
+            <span>{speed}x</span>
           </button>
 
-          <button className="ctrl-btn play-btn" onClick={onPlayPause}
-            style={{ width: compact ? 60 : 58, height: compact ? 60 : 58 }}>
+          <button type="button" className="ctrl-btn" onClick={onPrev} aria-label="السابق" title="السابق">
+            <SkipBack size={iconSize} fill="currentColor" />
+          </button>
+
+          <button
+            type="button"
+            className="ctrl-btn play-btn"
+            onClick={onPlayPause}
+            aria-label={isPlaying ? 'إيقاف مؤقت' : 'تشغيل'}
+            style={{ width: btnSize, height: btnSize }}
+          >
             {isPlaying
-              ? <Pause size={26} fill="currentColor" />
-              : <Play size={26} fill="currentColor" style={{ marginLeft: 2 }} />}
+              ? <Pause size={playIconSize} fill="#080706" stroke="#080706" />
+              : <Play size={playIconSize} fill="#080706" stroke="#080706" style={{ marginLeft: 2 }} />}
           </button>
 
-          <button className="ctrl-btn" onClick={onNext}>
-            <SkipForward size={compact ? 26 : 26} fill="currentColor" />
+          <button type="button" className="ctrl-btn" onClick={onNext} aria-label="التالي" title="التالي">
+            <SkipForward size={iconSize} fill="currentColor" />
           </button>
 
-          <div style={{ position: 'relative' }}>
-            <button className={`ctrl-btn ${(isLoopSurah || isLoopAyah) ? 'active' : ''}`}
-              onClick={() => setShowSpeedMenu(s => !s)}>
-              <Repeat size={22} />
+          <button
+            type="button"
+            className={`ctrl-btn repeat-trigger-btn ${hasCustomSettings ? 'active' : ''}`}
+            onClick={() => setShowPlaybackSheet(true)}
+            title="التكرار ومؤقت النوم والسرعة"
+            aria-label="إعدادات التكرار والوقت"
+          >
+            {isLoopAyah ? <Repeat1 size={mini ? 19 : 21} /> : <Repeat size={mini ? 19 : 21} />}
+            {sleepRemainingSec > 0 && <span className="ctrl-active-dot" />}
+          </button>
+        </div>
+      </div>
+    );
+  };
+
+  const renderPlaybackSheet = () => {
+    if (!showPlaybackSheet) return null;
+    return (
+      <div className="pb-sheet-backdrop" onClick={() => setShowPlaybackSheet(false)}>
+        <div className="pb-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-label="إعدادات التشغيل">
+          <div className="pb-sheet-handle" />
+          <div className="pb-sheet-header">
+            <h3>إعدادات التشغيل</h3>
+            <button type="button" className="pb-sheet-close" onClick={() => setShowPlaybackSheet(false)} aria-label="إغلاق">
+              <X size={18} />
             </button>
-            {showSpeedMenu && (
-              <div className="speed-dropdown">
-                <button className={`option-btn ${isLoopAyah ? 'active' : ''}`}
-                  onClick={() => { onToggleLoopAyah(); setShowSpeedMenu(false); }}
-                  style={{ width: '100%', justifyContent: 'flex-start', border: 'none', gap: '0.4rem' }}>
-                  <Repeat size={13} /> تكرار الآية
+          </div>
+
+          <div className="pb-section">
+            <div className="pb-section-label">
+              <Repeat size={15} />
+              <span>تكرار التلاوة</span>
+            </div>
+            <div className="pb-segmented">
+              {[
+                { key: 'off', label: 'إيقاف' },
+                { key: 'ayah', label: 'تكرار الآية' },
+                { key: 'surah', label: 'تكرار السورة' },
+              ].map((opt) => (
+                <button
+                  key={opt.key}
+                  type="button"
+                  className={`pb-seg-btn ${loopMode === opt.key ? 'active' : ''}`}
+                  onClick={() => onSetLoopMode?.(opt.key)}
+                >
+                  {opt.label}
                 </button>
-                <button className={`option-btn ${isLoopSurah ? 'active' : ''}`}
-                  onClick={() => { onToggleLoopSurah(); setShowSpeedMenu(false); }}
-                  style={{ width: '100%', justifyContent: 'flex-start', border: 'none', gap: '0.4rem' }}>
-                  <Repeat size={13} /> تكرار السورة
+              ))}
+            </div>
+          </div>
+
+          <div className="pb-section">
+            <div className="pb-section-label">
+              <Gauge size={15} />
+              <span>سرعة التلاوة</span>
+            </div>
+            <div className="pb-pills-row">
+              {[0.75, 1, 1.25, 1.5, 2].map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={`pb-pill-btn ${speed === s ? 'active' : ''}`}
+                  onClick={() => onSpeedChange(s)}
+                >
+                  {s}x
                 </button>
-                <div style={{ borderTop: '1px solid var(--border)', margin: '0.2rem 0' }} />
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '0.2rem' }}>
-                  {[0.75, 1, 1.5].map(s => (
-                    <button key={s} className={`option-btn ${speed === s ? 'active' : ''}`}
-                      onClick={() => { onSpeedChange(s); setShowSpeedMenu(false); }}
-                      style={{ padding: '0.25rem', fontSize: '0.72rem', border: 'none', justifyContent: 'center' }}>
-                      {s}x
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+              ))}
+            </div>
+          </div>
+
+          <div className="pb-section">
+            <div className="pb-section-label">
+              <Timer size={15} />
+              <span>مؤقت الإيقاف التلقائي</span>
+              {sleepRemainingSec > 0 && (
+                <span className="pb-timer-live">{formatTimerShort(sleepRemainingSec)}</span>
+              )}
+            </div>
+            <div className="pb-pills-row">
+              {[
+                { min: 0, label: 'إيقاف' },
+                { min: 10, label: '10 د' },
+                { min: 20, label: '20 د' },
+                { min: 30, label: '30 د' },
+                { min: 60, label: '60 د' },
+              ].map((opt) => {
+                const isActive =
+                  opt.min === 0
+                    ? sleepRemainingSec <= 0
+                    : sleepRemainingSec > 0 && selectedSleepMin === opt.min;
+                return (
+                  <button
+                    key={opt.min}
+                    type="button"
+                    className={`pb-pill-btn pb-pill-ar ${isActive ? 'active' : ''}`}
+                    onClick={() => {
+                      setSelectedSleepMin(opt.min);
+                      onSetSleepTimer?.(opt.min);
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
@@ -180,10 +380,22 @@ export default function Player({
   };
 
   const renderVerses = (fs) => (
-    <div className="verses-container">
+    <div className="verses-container mushaf-paper-sheet">
       {activeSurah.number !== 1 && activeSurah.number !== 9 && (
-        <div className="bismillah-container" style={{ fontSize: `${(fs || fontSize) * 0.85}rem` }}>
-          بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+        <div className="mushaf-bismillah-frame">
+          <div className="mushaf-bismillah-orn" aria-hidden="true">
+            <span />
+            <i />
+            <span />
+          </div>
+          <div className="bismillah-container" style={{ fontSize: `${(fs || fontSize) * 0.88}rem` }}>
+            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          </div>
+          <div className="mushaf-bismillah-orn" aria-hidden="true">
+            <span />
+            <i />
+            <span />
+          </div>
         </div>
       )}
       <div className="mushaf-flow-container" style={{ fontSize: `${fs || fontSize}rem` }}>
@@ -201,7 +413,8 @@ export default function Player({
               {active && (
                 <span className="mushaf-translation-row" style={{ fontSize: `${(fs || fontSize) * 0.48}rem` }}>
                   {showTranslation && <span>{ayah.translation}</span>}
-                  <button 
+                  <button
+                    type="button"
                     onClick={(e) => { e.stopPropagation(); if (onOpenTafsir) onOpenTafsir(ayah); }}
                     style={{ background: 'var(--sage-glow)', color: 'var(--sage-dark)', border: 'none', padding: '0.3rem 0.8rem', borderRadius: '12px', fontSize: '0.8rem', cursor: 'pointer', fontFamily: 'var(--font)' }}
                   >
@@ -218,64 +431,97 @@ export default function Player({
 
   if (isMobile) {
     return (
-      <div className="mobile-player-view">
-        <div className="mobile-player-compact">
+      <div className="mobile-player-view pl26-view">
+        <div className="mobile-player-compact pl26-compact">
 
-          <div className="mobile-player-header">
-            <button className="mobile-close-btn" onClick={onClose} title="إغلاق المشغل">
-              <X size={18} />
+          <div className="mobile-player-header pl26-topbar">
+            <button type="button" className="mobile-close-btn pl26-close" onClick={onClose} title="إغلاق المشغل" aria-label="إغلاق المشغل">
+              <X size={18} strokeWidth={1.85} />
             </button>
-            <span className="mobile-player-status">المشغل الحالي</span>
+            <span className="pl26-header-chip">
+              سورة {activeSurah.number} · {activeSurah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'}
+            </span>
+            <span className="pl26-topbar-spacer" aria-hidden="true" />
           </div>
 
-          <div className="mobile-surah-info">
-            <h2 className="mobile-surah-arabic">{activeSurah.name.replace('سُورَةُ ', '')}</h2>
-            <span className="mobile-surah-english">{activeSurah.englishName} · سورة {activeSurah.number}</span>
+          <div className="pl26-stage-block">
+            <SurahArtworkCard surahNumber={activeSurah.number} title={cleanSurahTitle} isPlaying={isPlaying} />
+
+            <div className="mobile-surah-info pl26-info">
+              <h2 className="mobile-surah-arabic">{cleanSurahTitle}</h2>
+              <span className="mobile-surah-english">{activeSurah.numberOfAyahs} آية · {activeReciter.name}</span>
+            </div>
           </div>
 
-          <MushafIllustration size={180} isPlaying={isPlaying} />
+          <div className="pl26-controls-card">
+            <Controls compact={true} />
 
-          <div className="mobile-reciter-chip">{activeReciter.name}</div>
-
-          <Controls compact={true} />          
-          <div className="mobile-actions-row">
-            <button className={`action-pill ${showTranslation ? 'active' : ''}`} onClick={() => setShowTranslation(v => !v)}>
-              <Languages size={16} /> ترجمة
-            </button>
-            <button className={`action-pill ${isPinned ? 'pinned-gold-active' : ''}`} onClick={onTogglePin} title={isPinned ? 'إلغاء التثبيت' : 'تثبيت السورة في الأعلى'}>
-              <GoldenPinIcon pinned={isPinned} size={15} /> {isPinned ? 'مثبتة' : 'تثبيت'}
-            </button>
-            <button className={`action-pill ${isFavorite ? 'active' : ''}`} onClick={onToggleFavorite}>
-              <Heart size={16} fill={isFavorite ? 'currentColor' : 'none'} /> مفضلة
-            </button>
-            <button className={`action-pill ${isMemorized ? 'active' : ''}`} onClick={onToggleMemorized}>
-              <BookmarkCheck size={16} /> {isMemorized ? 'محفوظة' : 'حفظ'}
-            </button>
+            <div className="mobile-actions-row pl26-actions">
+              <button type="button" className={`action-pill ${showTranslation ? 'active' : ''}`} onClick={() => setShowTranslation(v => !v)}>
+                <Languages size={14} strokeWidth={1.75} /> ترجمة
+              </button>
+              <button type="button" className={`action-pill ${isPinned ? 'pinned-gold-active' : ''}`} onClick={onTogglePin} title={isPinned ? 'إلغاء التثبيت' : 'تثبيت السورة في الأعلى'}>
+                <GoldenPinIcon pinned={isPinned} size={14} /> {isPinned ? 'مثبتة' : 'تثبيت'}
+              </button>
+              <button type="button" className={`action-pill ${isFavorite ? 'active' : ''}`} onClick={onToggleFavorite}>
+                <Heart size={14} strokeWidth={1.75} fill={isFavorite ? 'currentColor' : 'none'} /> مفضلة
+              </button>
+              <button type="button" className={`action-pill ${isMemorized ? 'active' : ''}`} onClick={onToggleMemorized}>
+                <BookmarkCheck size={14} strokeWidth={1.75} /> {isMemorized ? 'محفوظة' : 'حفظ'}
+              </button>
+            </div>
           </div>
 
-          <button className="swipe-hint-btn" onClick={() => setSheetOpen(true)}>
-            <ChevronUp size={20} className="bounce-icon" />
-            <span>المصحف</span>
+          <button type="button" className="swipe-hint-btn pl26-mushaf-pill" onClick={handleOpenReader}>
+            <BookOpen size={15} strokeWidth={1.8} />
+            <span>فتح المصحف</span>
+            <ChevronUp size={16} strokeWidth={1.9} />
           </button>
         </div>
 
-        <div className={`mobile-reader-expanded ${sheetOpen ? 'open' : ''}`}>
+        <div className={`mobile-reader-expanded ${sheetOpen ? 'open' : ''}`} aria-hidden={!sheetOpen}>
           <div className="mobile-reader-topbar">
-            <button className="circle-btn" onClick={() => setSheetOpen(false)}>
-              <ChevronDown size={22} />
+            <button type="button" className="reader-float-back" onClick={handleCloseReader} aria-label="إغلاق المصحف">
+              <ChevronDown size={21} />
             </button>
-            <span className="reader-surah-title">{activeSurah.name}</span>
-            <div style={{ display: 'flex', gap: '0.35rem' }}>
-              <button className="circle-btn-sm" onClick={() => setFontSize(p => Math.max(1.1, p - 0.1))}>A-</button>
-              <button className="circle-btn-sm" onClick={() => setFontSize(p => Math.min(2.5, p + 0.1))}>A+</button>
-              <button className={`circle-btn-sm ${showTranslation ? 'active' : ''}`} onClick={() => setShowTranslation(v => !v)}>EN</button>
+            <div className="reader-title-center">
+              <span className="reader-surah-title">{cleanSurahTitle}</span>
+              <span className="reader-surah-sub">
+                {activeSurah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'} · {activeSurah.numberOfAyahs} آية
+              </span>
+            </div>
+            <div className="reader-float-tools">
+              <button type="button" className="reader-tool-btn" onClick={() => setFontSize(p => Math.max(1.15, p - 0.1))}>A-</button>
+              <button type="button" className="reader-tool-btn" onClick={() => setFontSize(p => Math.min(2.5, p + 0.1))}>A+</button>
+              <button type="button" className={`reader-tool-btn ${showTranslation ? 'active' : ''}`} onClick={() => setShowTranslation(v => !v)}>EN</button>
             </div>
           </div>
-          <div className="mobile-reader-scroll">{renderVerses(fontSize)}</div>
-          <div className="mobile-reader-footer">
-            <Controls compact={true} />
+
+          <div
+            ref={readerScrollRef}
+            className="mobile-reader-scroll"
+            onScroll={handleReaderScroll}
+          >
+            {renderVerses(fontSize)}
+          </div>
+
+          {/* Transparent Frosted Glass Scroll-to-Top Button */}
+          <button
+            type="button"
+            className={`reader-scroll-top-glass ${showReaderScrollTop ? 'is-visible' : ''} ${readerFooterVisible ? 'above-dock' : ''}`}
+            onClick={handleReaderScrollTop}
+            aria-label="الصعود لأول السورة"
+            title="الصعود لأول السورة"
+          >
+            <ArrowUp size={18} strokeWidth={2} />
+          </button>
+
+          <div className={`mobile-reader-footer ${readerFooterVisible ? '' : 'is-hidden'}`}>
+            <Controls compact={true} mini={true} />
           </div>
         </div>
+
+        {renderPlaybackSheet()}
       </div>
     );
   }
@@ -283,20 +529,20 @@ export default function Player({
   return (
     <div className="desktop-player-widget">
       <div className="player-widget-header">
-        <button className="widget-close-btn" onClick={onClose} title="إيقاف التلاوة وإغلاق المشغل">
+        <button type="button" className="widget-close-btn" onClick={onClose} title="إيقاف التلاوة وإغلاق المشغل">
           <X size={18} />
         </button>
         <span className="widget-status-text">تلاوة نشطة</span>
       </div>
 
-      <MushafIllustration size={150} isPlaying={isPlaying} />
+      <SurahArtworkCard surahNumber={activeSurah.number} title={cleanSurahTitle} isPlaying={isPlaying} />
 
       <div className="widget-surah-info">
         <h2 className="widget-surah-title">
-          {activeSurah.name.replace('سُورَةُ ', '')}
+          {cleanSurahTitle}
         </h2>
         <span className="widget-surah-details">
-          {activeSurah.englishName} · سورة {activeSurah.number}
+          سورة {activeSurah.number} · {activeSurah.numberOfAyahs} آية
         </span>
         <div className="widget-reciter-name">{activeReciter.name}</div>
       </div>
@@ -304,19 +550,21 @@ export default function Player({
       <Controls compact={false} />
 
       <div className="widget-actions-row">
-        <button className={`action-pill ${showTranslation ? 'active' : ''}`} onClick={() => setShowTranslation(v => !v)}>
+        <button type="button" className={`action-pill ${showTranslation ? 'active' : ''}`} onClick={() => setShowTranslation(v => !v)}>
           <Languages size={15} /> ترجمة
         </button>
-        <button className={`action-pill ${isPinned ? 'pinned-gold-active' : ''}`} onClick={onTogglePin} title={isPinned ? 'إلغاء التثبيت' : 'تثبيت السورة في الأعلى'}>
+        <button type="button" className={`action-pill ${isPinned ? 'pinned-gold-active' : ''}`} onClick={onTogglePin} title={isPinned ? 'إلغاء التثبيت' : 'تثبيت السورة في الأعلى'}>
           <GoldenPinIcon pinned={isPinned} size={15} /> {isPinned ? 'مثبتة' : 'تثبيت'}
         </button>
-        <button className={`action-pill ${isFavorite ? 'active' : ''}`} onClick={onToggleFavorite}>
+        <button type="button" className={`action-pill ${isFavorite ? 'active' : ''}`} onClick={onToggleFavorite}>
           <Heart size={15} fill={isFavorite ? 'currentColor' : 'none'} /> مفضلة
         </button>
-        <button className={`action-pill ${isMemorized ? 'active' : ''}`} onClick={onToggleMemorized}>
+        <button type="button" className={`action-pill ${isMemorized ? 'active' : ''}`} onClick={onToggleMemorized}>
           <BookmarkCheck size={15} /> {isMemorized ? 'محفوظة' : 'حفظ'}
         </button>
       </div>
+
+      {renderPlaybackSheet()}
     </div>
   );
 }

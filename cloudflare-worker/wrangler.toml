@@ -1,0 +1,14 @@
+name = "ana-mumin-prayer-push"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+ALLOWED_ORIGINS = "https://saifheny.github.io,http://localhost:5173,http://127.0.0.1:5173"
+VAPID_SUBJECT = "mailto:contact@ana-mumin.app"
+
+[[kv_namespaces]]
+binding = "PRAYER_SUBS"
+id = "03266dd88e8240cf81734c696e86a6dd"

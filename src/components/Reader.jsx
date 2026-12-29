@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { BookOpen, BookmarkCheck, Heart, Sparkles, Languages, Type } from 'lucide-react';
+import { BookOpen, BookmarkCheck, Heart, Sparkles, Languages } from 'lucide-react';
 import { GoldenPinIcon } from './GoldenPin';
+import { getCleanSurahName } from '../services/surahNames';
 
 export default function Reader({
   activeSurah,
@@ -36,7 +37,7 @@ export default function Reader({
       <div className="reader-pane" style={{ justifyContent: 'center', alignItems: 'center' }}>
         <div className="empty-state">
           <BookOpen size={56} strokeWidth={1.2} style={{ color: 'var(--accent-sage)' }} />
-          <h2>تصفح مصحف الذكر الحكيم</h2>
+          <h2>تصفح مصحف أنا مؤمن</h2>
           <p>اختر سورة لقراءتها والاستماع لتلاوتها العطرة مباشرة.</p>
         </div>
       </div>
@@ -45,53 +46,63 @@ export default function Reader({
 
   return (
     <div className="reader-pane">
-      <div className="reader-header">
-        <div className="reader-title">
-          <h2>{activeSurah.name}</h2>
-          <div className="reader-subtitle">
-            <span>{activeSurah.englishName}</span>
-            <span style={{ margin: '0 0.4rem' }}>•</span>
-            <span>{activeSurah.numberOfAyahs} آية</span>
-            <span style={{ margin: '0 0.4rem' }}>•</span>
-            <span>{activeSurah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'}</span>
+      <div className="reader-header rd26-header">
+        <div className="rd26-top-row">
+          <div className="reader-title rd26-title">
+            <h2>{getCleanSurahName(activeSurah)}</h2>
+            <div className="reader-subtitle rd26-subtitle">
+              <span>{activeSurah.revelationType === 'Meccan' ? 'مكية' : 'مدنية'}</span>
+              <span className="rd26-dot" aria-hidden="true">·</span>
+              <span>{activeSurah.numberOfAyahs} آية</span>
+              <span className="rd26-dot" aria-hidden="true">·</span>
+              <span className="rd26-en">{activeSurah.englishName}</span>
+            </div>
+          </div>
+
+          <div className="rd26-font-group" role="group" aria-label="حجم الخط">
+            <button
+              type="button"
+              className="rd26-font-btn"
+              onClick={() => setFontSize(prev => Math.max(1.3, prev - 0.1))}
+              title="تصغير الخط"
+              aria-label="تصغير الخط"
+            >
+              A-
+            </button>
+            <button
+              type="button"
+              className="rd26-font-btn"
+              onClick={() => setFontSize(prev => Math.min(2.8, prev + 0.1))}
+              title="تكبير الخط"
+              aria-label="تكبير الخط"
+            >
+              A+
+            </button>
           </div>
         </div>
 
-        <div className="reader-options">
-          <button 
-            className="option-btn" 
-            onClick={() => setFontSize(prev => Math.max(1.3, prev - 0.1))}
-            title="تصغير الخط"
-          >
-            <Type size={13} /> -
-          </button>
-          <button 
-            className="option-btn" 
-            onClick={() => setFontSize(prev => Math.min(2.8, prev + 0.1))}
-            title="تكبير الخط"
-          >
-            <Type size={13} /> +
-          </button>
-
-          <button 
+        <div className="reader-options rd26-actions-row">
+          <button
+            type="button"
             className={`option-btn ${showTranslation ? 'active' : ''}`}
             onClick={() => setShowTranslation(!showTranslation)}
           >
-            <Languages size={14} /> 
+            <Languages size={14} />
             <span>الترجمة</span>
           </button>
 
-          {/* Golden Pin Button */}
-          <button 
+          <button
+            type="button"
             className={`option-btn reader-pin-btn ${isPinned ? 'pinned-gold-active' : ''}`}
             onClick={onTogglePin}
             title={isPinned ? 'إلغاء التثبيت' : 'تثبيت السورة في قمة الفهرس'}
           >
-            <GoldenPinIcon pinned={isPinned} size={15} />
-            <span>{isPinned ? 'مثبتة في الأعلى' : 'تثبيت'}</span>
+            <GoldenPinIcon pinned={isPinned} size={14} />
+            <span>{isPinned ? 'مثبتة' : 'تثبيت'}</span>
           </button>
 
-          <button 
+          <button
+            type="button"
             className={`option-btn ${isFavorite ? 'active' : ''}`}
             onClick={onToggleFavorite}
           >
@@ -99,20 +110,21 @@ export default function Reader({
             <span>المفضلة</span>
           </button>
 
-          <button 
+          <button
+            type="button"
             className={`option-btn ${isMemorized ? 'active' : ''}`}
             onClick={onToggleMemorized}
           >
             <BookmarkCheck size={14} />
-            <span>{isMemorized ? 'تم الحفظ' : 'تعليم كتم الحفظ'}</span>
+            <span>{isMemorized ? 'محفوظة' : 'حفظ'}</span>
           </button>
         </div>
       </div>
 
       {isPinned && (
-        <div className="reader-golden-pinned-banner">
-          <GoldenPinIcon pinned={true} size={14} />
-          <span>هذه السورة مثبتة في أعلى قائمة السور للرجوع إليها سريعاً</span>
+        <div className="rd26-pinned-banner">
+          <GoldenPinIcon pinned={true} size={13} />
+          <span>مثبتة في أعلى قائمة السور</span>
         </div>
       )}
 
