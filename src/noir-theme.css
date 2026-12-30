@@ -4,18 +4,6 @@
    warm brown/bronze surfaces and slow traveling silver edge gleams.
    ===================================================================== */
 
-@property --silver-beam-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
-@keyframes silverBeamOrbit {
-  to {
-    --silver-beam-angle: 360deg;
-  }
-}
-
 @keyframes gpuRingSpin {
   from {
     transform: translate(-50%, -50%) rotate(0deg);
@@ -93,7 +81,9 @@ a:focus:not(:focus-visible),
 }
 
 /* =========================================================
-   SLOW TRAVELING SILVER EDGE GLEAM (MASKED BORDER RING)
+   SLOW TRAVELING SILVER EDGE GLEAM (GPU-SAFE ROTATING RING)
+   Uses transform: rotate() + solid ::after inner mask instead of
+   mask-composite/@property to eliminate mobile GPU tile glitches.
    ========================================================= */
 .rc-hadith-bento,
 .ds-radio-bento,
@@ -103,8 +93,11 @@ a:focus:not(:focus-visible),
 .desktop-player-widget,
 .rc-card-2026.is-pinned-modern,
 .ds-surah-card.is-pinned,
-.mushaf-bismillah-frame {
+.mushaf-bismillah-frame,
+.sb26-brand-card {
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
 }
 
 .mobile-bottom-nav {
@@ -116,18 +109,19 @@ a:focus:not(:focus-visible),
 .pr26-hero::before,
 .st26-hero-card::before,
 .hd-card::before,
-.desktop-player-widget::before,
-.mobile-bottom-nav::before,
+.desktop-player-widget:not(.empty)::before,
 .rc-card-2026.is-pinned-modern::before,
 .ds-surah-card.is-pinned::before,
-.mushaf-bismillah-frame::before {
+.mushaf-bismillah-frame::before,
+.sb26-brand-card::before {
   content: '';
   position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.25px;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  max-width: none;
+  aspect-ratio: 1 / 1;
   background: conic-gradient(
-    from var(--silver-beam-angle),
     rgba(226, 232, 240, 0.08) 0deg,
     rgba(226, 232, 240, 0.08) 255deg,
     rgba(203, 213, 225, 0.34) 305deg,
@@ -135,13 +129,88 @@ a:focus:not(:focus-visible),
     rgba(203, 213, 225, 0.25) 354deg,
     rgba(226, 232, 240, 0.08) 360deg
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: silverBeamOrbit 10.5s linear infinite;
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: gpuRingSpin 10.5s linear infinite;
   pointer-events: none;
-  z-index: 3;
+  z-index: 0;
+}
+
+.rc-hadith-bento::after,
+.ds-radio-bento::after,
+.pr26-hero::after,
+.st26-hero-card::after,
+.hd-card::after,
+.desktop-player-widget:not(.empty)::after,
+.rc-card-2026.is-pinned-modern::after,
+.ds-surah-card.is-pinned::after,
+.mushaf-bismillah-frame::after,
+.sb26-brand-card::after {
+  content: '';
+  position: absolute;
+  inset: 1.25px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.rc-hadith-bento::after {
+  border-radius: 20.75px;
+  background: radial-gradient(circle at 82% 20%, #2c2017 0%, #130e0b 58%, #070606 100%);
+}
+.ds-radio-bento::after {
+  border-radius: 20.75px;
+  background: radial-gradient(circle at 18% 20%, #2b2017 0%, #120e0b 58%, #070606 100%);
+}
+.pr26-hero::after {
+  border-radius: 22.75px;
+  background: radial-gradient(circle at 20% 15%, #2e2218 0%, #110d0a 60%, #060505 100%);
+}
+.st26-hero-card::after {
+  border-radius: 22.75px;
+  background: radial-gradient(circle at 30% 18%, #2c2017 0%, #110d0a 62%, #060505 100%);
+}
+.hd-card::after {
+  border-radius: 26.75px;
+  background: radial-gradient(circle at 50% 0%, #241b14 0%, #0d0a08 62%, #060505 100%);
+}
+.desktop-player-widget:not(.empty)::after {
+  border-radius: 22.75px;
+  background: radial-gradient(circle at 50% 0%, #1d1611 0%, #0b0908 62%, #050404 100%);
+}
+.rc-card-2026.is-pinned-modern::after {
+  border-radius: 18.75px;
+  background: linear-gradient(145deg, #211913 0%, #0d0a08 100%);
+}
+.ds-surah-card.is-pinned::after {
+  border-radius: 16.75px;
+  background: linear-gradient(145deg, #211913 0%, #0d0a08 100%);
+}
+.mushaf-bismillah-frame::after {
+  border-radius: 18.75px;
+  background: linear-gradient(180deg, #1b140f 0%, #0b0908 100%);
+}
+.sb26-brand-card::after {
+  border-radius: 18.75px;
+  background: radial-gradient(circle at 20% 20%, #2a1f17 0%, #110d0a 65%, #070606 100%);
+}
+
+/* Keep card content crisp above the ::before/::after ring layers */
+.rc-hadith-bento > *,
+.ds-radio-bento > *:not(.ds-radio-bento-glow),
+.pr26-hero > *,
+.st26-hero-card > *,
+.hd-card > *,
+.desktop-player-widget:not(.empty) > *,
+.rc-card-2026.is-pinned-modern > *,
+.ds-surah-card.is-pinned > *,
+.mushaf-bismillah-frame > *,
+.sb26-brand-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+.ds-radio-bento > .ds-radio-bento-glow {
+  position: absolute;
+  z-index: 2;
 }
 
 /* Gentle staggered phases so cards shimmer organically */
@@ -149,15 +218,19 @@ a:focus:not(:focus-visible),
 .pr26-hero::before { animation-duration: 10s; animation-delay: -1.4s; }
 .st26-hero-card:nth-child(2)::before { animation-delay: -5.2s; }
 .hd-card::before { animation-duration: 12.5s; animation-delay: -4s; }
-.mobile-bottom-nav::before { animation-duration: 13s; padding: 1px; opacity: 0.78; }
 .rc-card-2026.is-pinned-modern::before,
 .ds-surah-card.is-pinned::before { animation-duration: 11.5s; opacity: 0.85; }
 .mushaf-bismillah-frame::before { animation-duration: 14s; opacity: 0.7; }
+.sb26-brand-card::before { animation-duration: 12s; opacity: 0.85; }
 
-/* Slow down compass card silver edge gleam too */
+/* Slow down compass card silver edge gleam using GPU-safe rotation */
 .qc-stat-card {
+  background: rgba(226, 232, 240, 0.08) !important;
+  animation: none !important;
+}
+
+.qc-stat-card::before {
   background: conic-gradient(
-    from var(--silver-beam-angle),
     rgba(226, 232, 240, 0.07) 0deg,
     rgba(226, 232, 240, 0.07) 258deg,
     rgba(203, 213, 225, 0.34) 308deg,
@@ -165,7 +238,7 @@ a:focus:not(:focus-visible),
     rgba(203, 213, 225, 0.22) 354deg,
     rgba(226, 232, 240, 0.07) 360deg
   ) !important;
-  animation: silverBeamOrbit 9.5s linear infinite !important;
+  animation: gpuRingSpin 9.5s linear infinite !important;
   animation-delay: var(--qc-delay, 0s) !important;
 }
 
@@ -173,9 +246,8 @@ a:focus:not(:focus-visible),
   background: linear-gradient(160deg, #110d0a 0%, #070606 100%) !important;
 }
 
-.qc-page.is-aligned .qc-stat-card {
+.qc-page.is-aligned .qc-stat-card::before {
   background: conic-gradient(
-    from var(--silver-beam-angle),
     rgba(52, 211, 153, 0.14) 0deg,
     rgba(52, 211, 153, 0.14) 260deg,
     rgba(167, 243, 208, 0.85) 336deg,
@@ -225,8 +297,10 @@ a:focus:not(:focus-visible),
    BOTTOM NAVIGATION & SCROLL-TO-TOP
    ========================================================= */
 .mobile-bottom-nav {
-  background: linear-gradient(180deg, rgba(16, 13, 11, 0.86) 0%, rgba(5, 4, 4, 0.93) 100%) !important;
-  border-color: rgba(226, 232, 240, 0.14) !important;
+  background: linear-gradient(180deg, rgba(16, 13, 11, 0.9) 0%, rgba(5, 4, 4, 0.95) 100%) !important;
+  border-color: rgba(226, 232, 240, 0.2) !important;
+  backdrop-filter: blur(14px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(140%) !important;
 }
 
 .mob-nav-indicator {
@@ -235,17 +309,21 @@ a:focus:not(:focus-visible),
 }
 
 .scroll-top-floating {
-  background: linear-gradient(180deg, rgba(28, 22, 18, 0.88) 0%, rgba(8, 7, 6, 0.94) 100%) !important;
+  background: linear-gradient(180deg, rgba(28, 22, 18, 0.92) 0%, rgba(8, 7, 6, 0.96) 100%) !important;
   border-color: rgba(226, 232, 240, 0.22) !important;
   color: #f8fafc !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
 }
 
 /* =========================================================
    RECITERS PAGE & BENTO SPOTLIGHT
    ========================================================= */
 .rc-floating-search {
-  background: linear-gradient(180deg, rgba(20, 16, 13, 0.9) 0%, rgba(7, 6, 5, 0.95) 100%) !important;
+  background: linear-gradient(180deg, rgba(20, 16, 13, 0.93) 0%, rgba(7, 6, 5, 0.97) 100%) !important;
   border-color: rgba(226, 232, 240, 0.16) !important;
+  backdrop-filter: blur(10px) !important;
+  -webkit-backdrop-filter: blur(10px) !important;
 }
 
 .rc-floating-search:focus-within {
@@ -1266,45 +1344,29 @@ a:focus:not(:focus-visible),
 .live-side-orb {
   position: fixed;
   right: 12px;
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   z-index: 1050;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 4px 5px 4px 6px;
   border-radius: 9999px;
-  background: linear-gradient(160deg, rgba(32, 25, 19, 0.9) 0%, rgba(10, 9, 8, 0.94) 100%);
-  backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  border: 1px solid rgba(226, 232, 240, 0.22);
+  background: linear-gradient(160deg, rgba(32, 25, 19, 0.94) 0%, rgba(10, 9, 8, 0.97) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(226, 232, 240, 0.26);
   box-shadow:
     0 14px 32px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  max-width: min(215px, calc(100vw - 24px));
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  max-width: min(215px, calc(100vw - 82px));
   direction: rtl;
+  transition: bottom 0.34s cubic-bezier(0.32, 0.72, 0, 1);
   animation: liveOrbSlideIn 0.28s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.live-side-orb::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.1px;
-  background: conic-gradient(
-    from var(--silver-beam-angle),
-    rgba(226, 232, 240, 0.08) 0deg,
-    rgba(226, 232, 240, 0.08) 250deg,
-    rgba(203, 213, 225, 0.4) 305deg,
-    rgba(248, 250, 252, 0.95) 338deg,
-    rgba(226, 232, 240, 0.08) 360deg
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: silverBeamOrbit 10s linear infinite;
-  pointer-events: none;
+.live-side-orb.above-nav {
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
 }
 
 @keyframes liveOrbSlideIn {
@@ -1594,83 +1656,68 @@ a:focus:not(:focus-visible),
 }
 
 /* =========================================================
-   SCROLL-COMPACT MEDIUM SEARCH BAR (TOP FULL -> SCROLL MEDIUM)
+   SCROLL-COMPACT SEARCH BAR (GPU-ONLY TRANSFORM, ZERO REFLOW)
+   Never animates width/height/padding so mobile scroll stays 60fps
+   and scroll height never bounces around the threshold.
    ========================================================= */
 .ds-search-sticky {
   display: flex;
   justify-content: center;
   width: 100%;
+  height: 58px;
+  align-items: center;
 }
 
 .ds-search-sticky .ds-search-box {
   width: 100%;
-  height: 54px;
-  padding: 0 16px;
+  height: 50px;
+  padding: 0 14px 0 10px;
   margin: 0 auto;
+  transform: scale(1);
+  transform-origin: center top;
   transition:
-    width 0.32s cubic-bezier(0.32, 0.72, 0, 1),
-    height 0.28s cubic-bezier(0.32, 0.72, 0, 1),
-    padding 0.28s ease,
+    transform 0.24s cubic-bezier(0.32, 0.72, 0, 1),
     border-color 0.2s ease,
     box-shadow 0.2s ease;
 }
 
 .ds-search-sticky.is-scrolled .ds-search-box {
-  width: min(74%, 340px);
-  height: 44px;
-  padding: 0 12px 0 8px;
+  transform: scale(0.86);
 }
 
 .ds-search-sticky.is-scrolled .ds-search-box:focus-within {
-  width: min(92%, 440px);
-  height: 46px;
+  transform: scale(0.96);
 }
 
-.ds-search-sticky.is-scrolled .rc-search-input {
-  font-size: 0.9rem;
-}
-
-.ds-search-sticky.is-scrolled .rc-voice-btn {
-  width: 30px;
-  height: 30px;
-}
-
-.ds-search-sticky.is-scrolled .rc-search-clear {
-  width: 24px;
-  height: 24px;
-}
-
-/* Apply same refined medium compact size to Reciters floating search bar */
+/* Reciters floating search bar: fixed width, pure transform + opacity */
 .rc-floating-search-fixed {
-  width: min(calc(100% - 40px), 340px) !important;
+  width: min(calc(100% - 28px), 420px) !important;
+  transform: translateX(-50%) translateY(-20px) scale(0.86) !important;
   transition:
-    width 0.3s cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 0.25s ease,
-    transform 0.32s cubic-bezier(0.32, 0.72, 0, 1) !important;
+    opacity 0.22s ease,
+    transform 0.26s cubic-bezier(0.32, 0.72, 0, 1) !important;
 }
 
-.rc-floating-search-fixed:focus-within {
-  width: min(calc(100% - 28px), 440px) !important;
+.rc-floating-search-fixed.is-visible {
+  transform: translateX(-50%) translateY(0) scale(0.88) !important;
+}
+
+.rc-floating-search-fixed.is-visible:focus-within {
+  transform: translateX(-50%) translateY(0) scale(0.96) !important;
 }
 
 .rc-floating-search-fixed .rc-floating-search {
-  height: 44px !important;
-  padding: 0 12px 0 8px !important;
+  height: 48px !important;
+  padding: 0 14px 0 10px !important;
 }
 
 .rc-floating-search-fixed .rc-search-input {
-  font-size: 0.9rem !important;
+  font-size: 0.94rem !important;
 }
 
 .rc-floating-search-fixed .rc-voice-btn {
-  width: 30px !important;
-  height: 30px !important;
-}
-
-@media (max-width: 768px) {
-  .ds-search-sticky.is-scrolled .ds-search-box {
-    width: min(82%, 320px);
-  }
+  width: 32px !important;
+  height: 32px !important;
 }
 
 /* =========================================================
@@ -1730,26 +1777,7 @@ a:focus:not(:focus-visible),
   cursor: pointer;
 }
 
-.sb26-brand-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: conic-gradient(
-    from var(--silver-beam-angle),
-    rgba(226, 232, 240, 0.08) 0deg,
-    rgba(226, 232, 240, 0.08) 260deg,
-    rgba(248, 250, 252, 0.82) 336deg,
-    rgba(226, 232, 240, 0.08) 360deg
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: silverBeamOrbit 12s linear infinite;
-  pointer-events: none;
-}
+/* .sb26-brand-card rotating silver ring is handled in the shared GPU-safe block above */
 
 .sb26-brand-icon {
   width: 42px;
@@ -2457,6 +2485,12 @@ a:focus:not(:focus-visible),
 
 .pl26-empty-btn:active {
   transform: scale(0.98);
+}
+
+.pl26-empty-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+  transform: none;
 }
 
 @media (max-width: 768px) {

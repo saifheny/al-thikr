@@ -121,13 +121,27 @@ export function SvgAvatar({ config, size = 52, name = '' }) {
 }
 
 export function ReciterAvatar({ reciter, size = 52 }) {
-  if (reciter.avatar) {
+  const [imgFailed, setImgFailed] = React.useState(false);
+
+  if (reciter.avatar && !imgFailed) {
     return (
       <img
         src={reciter.avatar}
         alt={reciter.name}
-        style={{ width: size, height: size, borderRadius: '50%', objectFit: 'cover', flexShrink: 0, background: 'linear-gradient(135deg, #eef3f0, #dde8e2)' }}
-        onError={(e) => { e.target.style.display = 'none'; }}
+        width={size}
+        height={size}
+        loading="lazy"
+        decoding="async"
+        style={{
+          width: size,
+          height: size,
+          borderRadius: '50%',
+          objectFit: 'cover',
+          flexShrink: 0,
+          display: 'block',
+          background: 'linear-gradient(135deg, #1d1611, #0d0b09)',
+        }}
+        onError={() => setImgFailed(true)}
       />
     );
   }

@@ -80,7 +80,8 @@ export default function App() {
   const [radioBuffering, setRadioBuffering] = useState(false);
   const mainRef = useRef(null);
   const lastScrollTopRef = useRef(0);
-  const [scrollTop, setScrollTop] = useState(0);
+  const scrollRafRef = useRef(null);
+  const [isScrolled, setIsScrolled] = useState(false);
   const [bottomNavVisible, setBottomNavVisible] = useState(true);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [isSearchEmpty, setIsSearchEmpty] = useState(false);
@@ -90,26 +91,48 @@ export default function App() {
     if (!el) return;
     el.scrollTo({ top: 0, behavior: 'auto' });
     lastScrollTopRef.current = 0;
-    setScrollTop(0);
+    setIsScrolled(false);
     setBottomNavVisible(true);
     setShowScrollTop(false);
     setIsSearchEmpty(false);
   }, [tab]);
 
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current) {
+        cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
+
   const handleMainScroll = (e) => {
     const st = e.currentTarget.scrollTop;
-    const delta = st - lastScrollTopRef.current;
-    setScrollTop(st);
-    setShowScrollTop(st > 240);
+    if (scrollRafRef.current) return;
+    scrollRafRef.current = requestAnimationFrame(() => {
+      scrollRafRef.current = null;
+      const currentSt = mainRef.current ? mainRef.current.scrollTop : st;
+      const delta = currentSt - lastScrollTopRef.current;
 
-    if (st < 60) {
-      setBottomNavVisible(true);
-    } else if (delta > 8 && st > 90) {
-      setBottomNavVisible(false);
-    } else if (delta < -6) {
-      setBottomNavVisible(true);
-    }
-    lastScrollTopRef.current = st;
+      // Hysteresis prevents flickering/bouncing around the compact search threshold
+      setIsScrolled((prev) => {
+        if (!prev && currentSt >= 72) return true;
+        if (prev && currentSt <= 36) return false;
+        return prev;
+      });
+      setShowScrollTop((prev) => {
+        const next = currentSt > 240;
+        return prev === next ? prev : next;
+      });
+
+      if (currentSt < 60) {
+        setBottomNavVisible((prev) => (prev ? prev : true));
+      } else if (delta > 8 && currentSt > 90) {
+        setBottomNavVisible((prev) => (prev ? false : prev));
+      } else if (delta < -6) {
+        setBottomNavVisible((prev) => (prev ? prev : true));
+      }
+      lastScrollTopRef.current = currentSt;
+    });
   };
 
   const handleScrollToTop = () => {
@@ -1052,7 +1075,7 @@ export default function App() {
             onSelectReciter={handleSelectReciter}
             onOpenHadith={() => setTab('hadith')}
             readHadithsCount={readHadiths.length}
-            scrollTop={scrollTop}
+            isScrolled={isScrolled}
             onSearchEmptyChange={setIsSearchEmpty}
           />
         )}
@@ -1073,7 +1096,7 @@ export default function App() {
                 audioRef.current.pause();
               }
             }}
-            scrollTop={scrollTop}
+            isScrolled={isScrolled}
             onSearchEmptyChange={setIsSearchEmpty}
           />
         )}
@@ -1178,15 +1201,15 @@ export default function App() {
         )}
       </main>
 
-      {/* 2026/2027 Floating Side Persistent Audio Pill */}
+      {/* 2026/2027 Floating Side Persistent Audio Pill & Scroll-to-Top */}
       {(() => {
         const showRadioPill = (radioPlaying || radioBuffering) && tab !== 'radio';
         const showQuranPill = !showRadioPill && isPlaying && activeSurah && tab !== 'player' && tab !== 'radio';
-        if (!showRadioPill && !showQuranPill) return null;
+        const hasLiveOrb = showRadioPill || showQuranPill;
 
         const isRadio = showRadioPill;
         const activeStation = RADIO_STATIONS[radioStationIndex] || RADIO_STATIONS[0];
-        const label = isRadio ? activeStation.label : getCleanSurahName(activeSurah);
+        const label = isRadio ? activeStation.label : (activeSurah ? getCleanSurahName(activeSurah) : '');
         const subLabel = isRadio ? (radioBuffering ? 'اتصال' : 'إذاعة') : 'المصحف';
 
         const handleOpenSource = () => {
@@ -1204,56 +1227,60 @@ export default function App() {
         };
 
         return (
-          <div
-            className="live-side-orb"
-            role="region"
-            aria-label={isRadio ? `الإذاعة تعمل: ${label}` : `التلاوة تعمل: ${label}`}
-          >
-            <button
-              type="button"
-              className="live-side-main"
-              onClick={handleOpenSource}
-              title={isRadio ? 'العودة إلى الإذاعة' : 'العودة إلى المصحف'}
-            >
-              <span className="live-side-icon" aria-hidden="true">
-                {isRadio ? <Radio size={17} strokeWidth={1.85} /> : <BookOpen size={17} strokeWidth={1.85} />}
-              </span>
-              <span className="live-side-meta">
-                <span className="live-side-title">{label}</span>
-                <span className="live-side-sub">
-                  <span className="live-side-eq" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
+          <>
+            {hasLiveOrb && (
+              <div
+                className={`live-side-orb ${isMobile && bottomNavVisible ? 'above-nav' : ''}`}
+                role="region"
+                aria-label={isRadio ? `الإذاعة تعمل: ${label}` : `التلاوة تعمل: ${label}`}
+              >
+                <button
+                  type="button"
+                  className="live-side-main"
+                  onClick={handleOpenSource}
+                  title={isRadio ? 'العودة إلى الإذاعة' : 'العودة إلى المصحف'}
+                >
+                  <span className="live-side-icon" aria-hidden="true">
+                    {isRadio ? <Radio size={17} strokeWidth={1.85} /> : <BookOpen size={17} strokeWidth={1.85} />}
                   </span>
-                  {subLabel}
-                </span>
-              </span>
-            </button>
-            <button
-              type="button"
-              className="live-side-stop"
-              onClick={handleQuickStop}
-              aria-label="إيقاف الصوت"
-              title="إيقاف الصوت"
-            >
-              <Pause size={13} fill="currentColor" stroke="currentColor" />
-            </button>
-          </div>
+                  <span className="live-side-meta">
+                    <span className="live-side-title">{label}</span>
+                    <span className="live-side-sub">
+                      <span className="live-side-eq" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                      {subLabel}
+                    </span>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="live-side-stop"
+                  onClick={handleQuickStop}
+                  aria-label="إيقاف الصوت"
+                  title="إيقاف الصوت"
+                >
+                  <Pause size={13} fill="currentColor" stroke="currentColor" />
+                </button>
+              </div>
+            )}
+
+            {tab !== 'hadith' && tab !== 'qibla' && tab !== 'radio' && !isSearchEmpty && (
+              <button
+                type="button"
+                className={`scroll-top-floating ${showScrollTop ? 'is-visible' : ''} ${isMobile && bottomNavVisible ? 'above-nav' : ''} ${isMobile && hasLiveOrb ? 'has-live-orb' : ''}`}
+                onClick={handleScrollToTop}
+                aria-label="الصعود للأعلى"
+                title="الصعود للأعلى"
+              >
+                <ArrowUp size={18} strokeWidth={2.2} />
+              </button>
+            )}
+          </>
         );
       })()}
-
-      {tab !== 'hadith' && tab !== 'qibla' && tab !== 'radio' && !isSearchEmpty && (
-        <button
-          type="button"
-          className={`scroll-top-floating ${showScrollTop ? 'is-visible' : ''} ${isMobile && bottomNavVisible ? 'above-nav' : ''}`}
-          onClick={handleScrollToTop}
-          aria-label="الصعود للأعلى"
-          title="الصعود للأعلى"
-        >
-          <ArrowUp size={18} strokeWidth={2.2} />
-        </button>
-      )}
 
       {isMobile && tab !== 'hadith' && tab !== 'qibla' && tab !== 'radio' && !isSearchEmpty && (
         <nav className={`mobile-bottom-nav ${bottomNavVisible ? '' : 'is-hidden'}`} aria-label="التنقل السفلي">

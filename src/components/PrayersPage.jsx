@@ -256,42 +256,32 @@ export default function PrayersPage({
 
   if (!coords) {
     return (
-      <div className="prayers-page-container">
-        <button
-          type="button"
-          onClick={requestLocation}
-          className="floating-location-btn"
-          disabled={loading}
-          aria-label="تحديث الموقع"
-          title="تحديث الموقع"
-        >
-          {loading ? <RefreshCw size={19} className="qc-spin" /> : <LocateFixed size={19} />}
-        </button>
-
-        <div className="prayers-header prayers-header-with-float">
-          <div className="welcome-title">
-            <h1>مواقيت الصلاة والقبلة</h1>
-            <p>حدد موقعك لعرض مواعيد الأذان واتجاه القبلة بدقة</p>
+      <div className="pl26-empty-screen">
+        <div className="pl26-empty-card">
+          <div className="pl26-empty-icon" aria-hidden="true">
+            <Compass size={40} strokeWidth={1.65} color="#f1ede8" />
           </div>
-        </div>
-
-        <div className="prayers-setup-card">
-          <button
-            type="button"
-            className="setup-icon-wrapper setup-compass-trigger"
-            onClick={onOpenQibla}
-            aria-label="فتح بوصلة القبلة"
-            title="فتح بوصلة القبلة المتطورة"
-          >
-            <Compass size={48} className="pulse-icon" />
-          </button>
-          <h2>تفعيل مواقيت الصلاة والقبلة</h2>
-          <p>
-            يحتاج التطبيق للوصول إلى موقعك الجغرافي لحساب مواقيت الأذن اليومية واتجاه القبلة الخاص بك بدقة متناهية.
-          </p>
-          <button onClick={requestLocation} className="setup-locate-btn" disabled={loading}>
-            {loading ? 'جاري تحديد موقعك...' : 'تحديث وتحديد الموقع الآن'}
-          </button>
+          <h2>مواقيت الصلاة والقبلة</h2>
+          <p>اسمح بالوصول لموقعك الجغرافي لعرض مواقيت الأذان اليومية واتجاه القبلة بدقة</p>
+          <div className="pl26-empty-actions">
+            <button
+              type="button"
+              className="pl26-empty-btn primary"
+              onClick={requestLocation}
+              disabled={loading}
+            >
+              {loading ? <RefreshCw size={17} className="qc-spin" /> : <LocateFixed size={17} />}
+              <span>{loading ? 'جاري تحديد موقعك...' : 'تفعيل الموقع الآن'}</span>
+            </button>
+            <button
+              type="button"
+              className="pl26-empty-btn secondary"
+              onClick={onOpenQibla}
+            >
+              <Compass size={17} />
+              <span>بوصلة القبلة</span>
+            </button>
+          </div>
         </div>
       </div>
     );

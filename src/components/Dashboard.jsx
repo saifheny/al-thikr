@@ -13,7 +13,7 @@ export default function Dashboard({
   onTogglePinSurah,
   favorites = [],
   setTab,
-  scrollTop = 0,
+  isScrolled = false,
   onSearchEmptyChange,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -103,7 +103,7 @@ export default function Dashboard({
   const pinned = filteredSurahs.filter((s) => pinnedSurahs.includes(s.number));
   const unpinned = filteredSurahs.filter((s) => !pinnedSurahs.includes(s.number));
   const noResults = isSearching && pinned.length === 0 && unpinned.length === 0;
-  const showFloatingBar = scrollTop >= 60 || isSearching || isListening;
+  const showFloatingBar = isScrolled || isSearching || isListening;
 
   useEffect(() => {
     onSearchEmptyChange?.(noResults);

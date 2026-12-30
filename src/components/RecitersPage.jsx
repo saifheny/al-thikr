@@ -14,7 +14,7 @@ export default function RecitersPage({
   onSelectReciter,
   onOpenHadith,
   readHadithsCount = 0,
-  scrollTop = 0,
+  isScrolled = false,
   onSearchEmptyChange,
 }) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -101,7 +101,7 @@ export default function RecitersPage({
   }, [noResults, onSearchEmptyChange]);
 
   const hadithPct = Math.min(100, Math.round((readHadithsCount / TOTAL_HADITHS) * 100));
-  const showFloatingSearch = scrollTop >= 64 || isSearching || isListening;
+  const showFloatingSearch = isScrolled || isSearching || isListening;
 
   const handleClearSearch = () => setSearchQuery('');
 
