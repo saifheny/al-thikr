@@ -54,6 +54,26 @@ body,
   color: var(--text) !important;
 }
 
+*,
+*::before,
+*::after,
+html,
+body,
+a,
+button,
+input,
+select,
+textarea,
+[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible) {
+  outline: none;
+}
+
 .main-content {
   min-width: 0;
   overflow-x: hidden;
@@ -1671,7 +1691,7 @@ body,
   flex-shrink: 0;
   border-radius: 13px;
   overflow: hidden;
-  background: #0d4f38;
+  background: #000000;
   border: 1px solid rgba(226, 232, 240, 0.22);
   display: flex;
   align-items: center;
@@ -2177,129 +2197,179 @@ body,
 }
 
 /* =========================================================
-   UNIFIED CENTERED MUSHAF EMPTY STATE (.pl26-empty-*)
+   UNIFIED FULL-PAGE MUSHAF EMPTY STATE (.pl26-empty-*)
    ========================================================= */
 .pl26-empty-screen {
   flex: 1;
   width: 100%;
-  min-height: calc(100dvh - 5rem);
+  min-height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1.5rem 1rem 4rem;
+  padding: 2.5rem 1.25rem 4rem;
+  background: radial-gradient(
+    circle at 50% 42%,
+    rgba(46, 34, 24, 0.72) 0%,
+    rgba(16, 12, 9, 0.36) 36%,
+    rgba(0, 0, 0, 0) 68%
+  );
 }
 
 .pl26-empty-card {
   position: relative;
   width: 100%;
-  max-width: 430px;
-  padding: 2.6rem 1.8rem 2.2rem;
-  border-radius: 30px;
-  background: radial-gradient(circle at 50% 0%, #2a1f17 0%, #100c09 62%, #060505 100%);
-  border: 1px solid rgba(226, 232, 240, 0.13);
-  box-shadow:
-    0 24px 56px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  max-width: 640px;
+  padding: 2rem 1rem;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.9rem;
+  gap: 1.05rem;
 }
 
-.pl26-empty-card::before {
+.pl26-empty-icon {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  border-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #2d2118, #120e0b);
+  border: 1px solid rgba(226, 232, 240, 0.14);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  margin-bottom: 0.35rem;
+}
+
+.pl26-empty-icon svg {
+  width: 42px;
+  height: 42px;
+  position: relative;
+  z-index: 1;
+}
+
+.pl26-empty-icon::before,
+.pl26-empty-btn::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -1px;
   border-radius: inherit;
-  padding: 1.2px;
+  padding: 1.35px;
   background: conic-gradient(
     from var(--silver-beam-angle),
     rgba(226, 232, 240, 0.08) 0deg,
-    rgba(226, 232, 240, 0.08) 258deg,
-    rgba(203, 213, 225, 0.34) 308deg,
-    rgba(248, 250, 252, 0.9) 338deg,
+    rgba(226, 232, 240, 0.08) 252deg,
+    rgba(203, 213, 225, 0.38) 304deg,
+    rgba(248, 250, 252, 0.96) 338deg,
+    rgba(203, 213, 225, 0.28) 354deg,
     rgba(226, 232, 240, 0.08) 360deg
   );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  animation: silverBeamOrbit 11.5s linear infinite;
+  animation: silverBeamOrbit 8.5s linear infinite;
   pointer-events: none;
-}
-
-.pl26-empty-icon {
-  width: 74px;
-  height: 74px;
-  border-radius: 22px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(145deg, #33261c, #17120e);
-  border: 1px solid rgba(226, 232, 240, 0.22);
-  margin-bottom: 0.25rem;
-}
-
-.pl26-empty-icon svg {
-  width: 36px;
-  height: 36px;
 }
 
 .pl26-empty-card h2 {
   margin: 0;
   font-family: 'Tajawal', sans-serif;
-  font-size: 1.48rem;
+  font-size: clamp(1.75rem, 3.2vw, 2.3rem);
   font-weight: 800;
   color: #f8fafc;
+  letter-spacing: -0.01em;
 }
 
 .pl26-empty-card p {
   margin: 0;
   font-family: 'Tajawal', sans-serif;
-  font-size: 0.92rem;
-  line-height: 1.75;
-  color: #a89f96;
-  max-width: 28ch;
+  font-size: clamp(0.95rem, 1.35vw, 1.08rem);
+  line-height: 1.85;
+  color: #b4aba2;
+  max-width: 34ch;
 }
 
 .pl26-empty-actions {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
+  gap: 0.85rem;
   width: 100%;
-  margin-top: 0.6rem;
+  margin-top: 0.85rem;
   flex-wrap: wrap;
 }
 
 .pl26-empty-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  height: 44px;
-  padding: 0 1.25rem;
+  gap: 0.55rem;
+  height: 48px;
+  padding: 0 1.55rem;
   border-radius: 9999px;
   font-family: 'Tajawal', sans-serif;
-  font-size: 0.9rem;
+  font-size: 0.96rem;
   font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
-  transition: opacity 0.18s ease, background 0.18s ease;
+  transition: transform 0.18s ease, opacity 0.18s ease, background 0.18s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pl26-empty-btn > * {
+  position: relative;
+  z-index: 1;
 }
 
 .pl26-empty-btn.primary {
-  background: linear-gradient(145deg, #f8fafc, #cbd5e1);
-  color: #080706;
+  background: linear-gradient(145deg, #1e1813, #0e0b09);
+  border-color: rgba(226, 232, 240, 0.2);
+  color: #f8fafc;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.pl26-empty-btn.primary::before {
+  animation-duration: 7.5s;
+  animation-delay: -2.4s;
 }
 
 .pl26-empty-btn.secondary {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(226, 232, 240, 0.18);
-  color: #f5f0e8;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(226, 232, 240, 0.14);
+  color: #e8e2da;
+}
+
+.pl26-empty-btn.secondary::before {
+  animation-duration: 9.5s;
+  animation-delay: -5.2s;
+  opacity: 0.82;
 }
 
 .pl26-empty-btn:hover {
-  opacity: 0.92;
+  opacity: 0.95;
+  transform: translateY(-1px);
+}
+
+.pl26-empty-btn:active {
+  transform: scale(0.98);
+}
+
+@media (max-width: 768px) {
+  .pl26-empty-screen {
+    padding: 1.5rem 0.75rem 2.5rem;
+    background: radial-gradient(
+      circle at 50% 44%,
+      rgba(46, 34, 24, 0.78) 0%,
+      rgba(16, 12, 9, 0.36) 44%,
+      rgba(0, 0, 0, 0) 76%
+    );
+  }
 }

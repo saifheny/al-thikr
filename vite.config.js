@@ -22,7 +22,7 @@ export default defineConfig({
         name: 'أنا مؤمن - تطبيق القرآن الكريم',
         short_name: 'أنا مؤمن',
         description: 'أنا مؤمن: تطبيق متكامل للقرآن الكريم قراءة واستماع مع التفسير الميسّر، إذاعة القاهرة ومكة، مواقيت الصلاة، الأذان، بوصلة القبلة، والأربعون النووية.',
-        theme_color: '#0d4f38',
+        theme_color: '#000000',
         background_color: '#000000',
         display: 'standalone',
         orientation: 'portrait',
