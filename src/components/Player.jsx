@@ -453,21 +453,27 @@ export default function Player({
             </div>
           </div>
 
-          <div className="pl26-controls-card">
+          <div className="pl26-controls-area">
             <Controls compact={true} />
 
-            <div className="mobile-actions-row pl26-actions">
-              <button type="button" className={`action-pill ${showTranslation ? 'active' : ''}`} onClick={() => setShowTranslation(v => !v)}>
-                <Languages size={14} strokeWidth={1.75} /> ترجمة
+            <div className="pl26-bare-actions">
+              <button
+                type="button"
+                className={`pl26-bare-icon-btn ${isFavorite ? 'active' : ''}`}
+                onClick={onToggleFavorite}
+                aria-label={isFavorite ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
+                title={isFavorite ? 'إزالة من المفضلة' : 'إضافة للمفضلة'}
+              >
+                <Heart size={22} strokeWidth={1.8} fill={isFavorite ? 'currentColor' : 'none'} />
               </button>
-              <button type="button" className={`action-pill ${isPinned ? 'pinned-gold-active' : ''}`} onClick={onTogglePin} title={isPinned ? 'إلغاء التثبيت' : 'تثبيت السورة في الأعلى'}>
-                <GoldenPinIcon pinned={isPinned} size={14} /> {isPinned ? 'مثبتة' : 'تثبيت'}
-              </button>
-              <button type="button" className={`action-pill ${isFavorite ? 'active' : ''}`} onClick={onToggleFavorite}>
-                <Heart size={14} strokeWidth={1.75} fill={isFavorite ? 'currentColor' : 'none'} /> مفضلة
-              </button>
-              <button type="button" className={`action-pill ${isMemorized ? 'active' : ''}`} onClick={onToggleMemorized}>
-                <BookmarkCheck size={14} strokeWidth={1.75} /> {isMemorized ? 'محفوظة' : 'حفظ'}
+              <button
+                type="button"
+                className={`pl26-bare-icon-btn ${isMemorized ? 'active' : ''}`}
+                onClick={onToggleMemorized}
+                aria-label={isMemorized ? 'إلغاء الحفظ' : 'حفظ'}
+                title={isMemorized ? 'إلغاء الحفظ' : 'حفظ'}
+              >
+                <BookmarkCheck size={22} strokeWidth={1.8} fill={isMemorized ? 'rgba(248, 250, 252, 0.22)' : 'none'} />
               </button>
             </div>
           </div>

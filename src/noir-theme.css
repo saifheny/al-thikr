@@ -16,6 +16,15 @@
   }
 }
 
+@keyframes gpuRingSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
 :root {
   --bg: #000000;
   --bg2: #0d0b09;
@@ -90,7 +99,6 @@ a:focus:not(:focus-visible),
 .ds-radio-bento,
 .pr26-hero,
 .st26-hero-card,
-.pl26-artwork,
 .hd-card,
 .desktop-player-widget,
 .rc-card-2026.is-pinned-modern,
@@ -107,7 +115,6 @@ a:focus:not(:focus-visible),
 .ds-radio-bento::before,
 .pr26-hero::before,
 .st26-hero-card::before,
-.pl26-artwork::before,
 .hd-card::before,
 .desktop-player-widget::before,
 .mobile-bottom-nav::before,
@@ -141,7 +148,6 @@ a:focus:not(:focus-visible),
 .ds-radio-bento::before { animation-duration: 11s; animation-delay: -2.2s; }
 .pr26-hero::before { animation-duration: 10s; animation-delay: -1.4s; }
 .st26-hero-card:nth-child(2)::before { animation-delay: -5.2s; }
-.pl26-artwork::before { animation-duration: 12s; animation-delay: -3.5s; }
 .hd-card::before { animation-duration: 12.5s; animation-delay: -4s; }
 .mobile-bottom-nav::before { animation-duration: 13s; padding: 1px; opacity: 0.78; }
 .rc-card-2026.is-pinned-modern::before,
@@ -541,20 +547,62 @@ a:focus:not(:focus-visible),
 }
 
 .pl26-artwork {
-  background: radial-gradient(circle at 30% 20%, #302319 0%, #120e0b 60%, #050404 100%) !important;
-  border-color: rgba(226, 232, 240, 0.16) !important;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: #0d0a08 !important;
+  border: 1px solid rgba(226, 232, 240, 0.14) !important;
+}
+
+.pl26-artwork::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 170%;
+  aspect-ratio: 1 / 1;
+  background: conic-gradient(
+    rgba(226, 232, 240, 0.08) 0deg,
+    rgba(226, 232, 240, 0.08) 255deg,
+    rgba(203, 213, 225, 0.34) 305deg,
+    rgba(248, 250, 252, 0.92) 338deg,
+    rgba(203, 213, 225, 0.25) 354deg,
+    rgba(226, 232, 240, 0.08) 360deg
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: gpuRingSpin 12s linear infinite;
+  animation-delay: -3.5s;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pl26-artwork::after {
+  content: '';
+  position: absolute;
+  inset: 1.25px;
+  border-radius: 28.75px;
+  background: radial-gradient(circle at 30% 20%, #302319 0%, #120e0b 60%, #050404 100%);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .pl26-artwork-arch {
+  z-index: 2;
   border-color: rgba(226, 232, 240, 0.18) !important;
 }
 
 .pl26-artwork-num {
+  z-index: 2;
   color: rgba(230, 223, 214, 0.62) !important;
 }
 
 .pl26-artwork-title {
+  z-index: 2;
   color: #faf8f5 !important;
+}
+
+.pl26-artwork-eq {
+  z-index: 2;
 }
 
 .action-pill,
@@ -1058,6 +1106,7 @@ a:focus:not(:focus-visible),
   width: 100%;
   min-height: calc(100dvh - 112px);
   justify-content: space-between;
+  background: #000000;
 }
 
 .pl26-compact {
@@ -1071,6 +1120,7 @@ a:focus:not(:focus-visible),
   max-width: 420px;
   margin: 0 auto;
   width: 100%;
+  background: #000000;
 }
 
 .pl26-topbar {
@@ -1097,12 +1147,10 @@ a:focus:not(:focus-visible),
   font-size: 0.78rem;
   font-weight: 700;
   color: #d6cfc7;
-  background: rgba(28, 22, 18, 0.72);
+  background: rgba(28, 22, 18, 0.88);
   border: 1px solid rgba(226, 232, 240, 0.12);
   padding: 5px 14px;
   border-radius: 9999px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 
 .pl26-topbar-spacer {
@@ -1139,41 +1187,59 @@ a:focus:not(:focus-visible),
   color: #a89f96 !important;
 }
 
-.pl26-controls-card {
+.pl26-controls-area {
   position: relative;
   width: 100%;
-  border-radius: 26px;
-  padding: 1rem 0.95rem 0.9rem;
-  background: linear-gradient(165deg, rgba(24, 19, 15, 0.86) 0%, rgba(10, 9, 8, 0.94) 100%);
-  border: 1px solid rgba(226, 232, 240, 0.11);
-  box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.52),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  padding: 0.25rem 0.2rem 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.8rem;
 }
 
-.pl26-controls-card .progress-section {
-  margin-bottom: 0.2rem;
+.pl26-controls-area .progress-section {
+  margin-bottom: 0.15rem;
 }
 
-.pl26-controls-card .compact-controls {
+.pl26-controls-area .compact-controls {
   padding: 0.2rem 0 0.1rem;
   gap: 0.4rem;
 }
 
-.pl26-actions {
-  margin-top: 0 !important;
-  max-width: 100% !important;
-  gap: 0.4rem !important;
+.pl26-bare-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0 0.2rem;
 }
 
-.pl26-actions .action-pill {
-  height: 36px;
-  border-radius: 12px !important;
-  font-size: 0.74rem !important;
-  font-weight: 700 !important;
+.pl26-bare-icon-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: rgba(226, 232, 240, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.18s ease, transform 0.16s ease, opacity 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pl26-bare-icon-btn:active {
+  transform: scale(0.9);
+}
+
+.pl26-bare-icon-btn.active {
+  color: #f8fafc;
 }
 
 .pl26-mushaf-pill {
@@ -2207,12 +2273,14 @@ a:focus:not(:focus-visible),
   align-items: center;
   justify-content: center;
   padding: 2.5rem 1.25rem 4rem;
-  background: radial-gradient(
-    circle at 50% 42%,
-    rgba(46, 34, 24, 0.72) 0%,
-    rgba(16, 12, 9, 0.36) 36%,
-    rgba(0, 0, 0, 0) 68%
-  );
+  background:
+    radial-gradient(
+      circle at 50% 42%,
+      rgba(46, 34, 24, 0.72) 0%,
+      rgba(16, 12, 9, 0.36) 36%,
+      rgba(0, 0, 0, 0) 68%
+    ),
+    #000000;
 }
 
 .pl26-empty-card {
@@ -2233,13 +2301,15 @@ a:focus:not(:focus-visible),
 
 .pl26-empty-icon {
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
   width: 88px;
   height: 88px;
   border-radius: 26px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(145deg, #2d2118, #120e0b);
+  background: #120e0b;
   border: 1px solid rgba(226, 232, 240, 0.14);
   box-shadow:
     0 18px 42px rgba(0, 0, 0, 0.65),
@@ -2251,18 +2321,18 @@ a:focus:not(:focus-visible),
   width: 42px;
   height: 42px;
   position: relative;
-  z-index: 1;
+  z-index: 2;
 }
 
 .pl26-empty-icon::before,
 .pl26-empty-btn::before {
   content: '';
   position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1.35px;
+  top: 50%;
+  left: 50%;
+  width: 170%;
+  aspect-ratio: 1 / 1;
   background: conic-gradient(
-    from var(--silver-beam-angle),
     rgba(226, 232, 240, 0.08) 0deg,
     rgba(226, 232, 240, 0.08) 252deg,
     rgba(203, 213, 225, 0.38) 304deg,
@@ -2270,12 +2340,20 @@ a:focus:not(:focus-visible),
     rgba(203, 213, 225, 0.28) 354deg,
     rgba(226, 232, 240, 0.08) 360deg
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  animation: silverBeamOrbit 8.5s linear infinite;
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: gpuRingSpin 8.5s linear infinite;
   pointer-events: none;
+  z-index: 0;
+}
+
+.pl26-empty-icon::after {
+  content: '';
+  position: absolute;
+  inset: 1.35px;
+  border-radius: 24.65px;
+  background: linear-gradient(145deg, #2d2118, #120e0b);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .pl26-empty-card h2 {
@@ -2308,6 +2386,8 @@ a:focus:not(:focus-visible),
 
 .pl26-empty-btn {
   position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2324,16 +2404,29 @@ a:focus:not(:focus-visible),
   -webkit-tap-highlight-color: transparent;
 }
 
-.pl26-empty-btn > * {
-  position: relative;
+.pl26-empty-btn::after {
+  content: '';
+  position: absolute;
+  inset: 1.35px;
+  border-radius: 9999px;
+  pointer-events: none;
   z-index: 1;
 }
 
+.pl26-empty-btn > * {
+  position: relative;
+  z-index: 2;
+}
+
 .pl26-empty-btn.primary {
-  background: linear-gradient(145deg, #1e1813, #0e0b09);
-  border-color: rgba(226, 232, 240, 0.2);
+  background: #0e0b09;
+  border-color: rgba(226, 232, 240, 0.16);
   color: #f8fafc;
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+.pl26-empty-btn.primary::after {
+  background: linear-gradient(145deg, #1e1813, #0e0b09);
 }
 
 .pl26-empty-btn.primary::before {
@@ -2342,9 +2435,13 @@ a:focus:not(:focus-visible),
 }
 
 .pl26-empty-btn.secondary {
-  background: rgba(255, 255, 255, 0.05);
+  background: #0b0a09;
   border-color: rgba(226, 232, 240, 0.14);
   color: #e8e2da;
+}
+
+.pl26-empty-btn.secondary::after {
+  background: #100e0c;
 }
 
 .pl26-empty-btn.secondary::before {
@@ -2365,11 +2462,13 @@ a:focus:not(:focus-visible),
 @media (max-width: 768px) {
   .pl26-empty-screen {
     padding: 1.5rem 0.75rem 2.5rem;
-    background: radial-gradient(
-      circle at 50% 44%,
-      rgba(46, 34, 24, 0.78) 0%,
-      rgba(16, 12, 9, 0.36) 44%,
-      rgba(0, 0, 0, 0) 76%
-    );
+    background:
+      radial-gradient(
+        circle at 50% 44%,
+        rgba(46, 34, 24, 0.78) 0%,
+        rgba(16, 12, 9, 0.36) 44%,
+        rgba(0, 0, 0, 0) 76%
+      ),
+      #000000;
   }
 }
