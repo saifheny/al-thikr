@@ -26,8 +26,8 @@ export default defineConfig({
         background_color: '#000000',
         display: 'standalone',
         orientation: 'portrait',
-        scope: '/al-thikr/',
-        start_url: '/al-thikr/',
+        scope: '/anamumin/',
+        start_url: '/anamumin/',
         dir: 'rtl',
         lang: 'ar',
         categories: ['books', 'lifestyle', 'education'],
@@ -66,5 +66,5 @@ export default defineConfig({
       }
     })
   ],
-  base: '/al-thikr/',
+  base: '/anamumin/',
 })

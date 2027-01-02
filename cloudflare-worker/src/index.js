@@ -96,7 +96,7 @@ async function getTimingsForSubscription(sub, dateKey, env) {
   return sub.timings || null;
 }
 
-const APP_BASE_URL = 'https://saifheny.github.io/al-thikr/';
+const APP_BASE_URL = 'https://saifheny.github.io/anamumin/';
 const APP_ICON_URL = `${APP_BASE_URL}icon-192.png?v=6`;
 const APP_BADGE_URL = `${APP_BASE_URL}favicon-32x32.png?v=6`;
 
