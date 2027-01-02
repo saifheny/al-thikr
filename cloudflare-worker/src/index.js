@@ -96,14 +96,27 @@ async function getTimingsForSubscription(sub, dateKey, env) {
   return sub.timings || null;
 }
 
-async function sendAndCleanup(subId, sub, payload, env) {
+const APP_BASE_URL = 'https://saifheny.github.io/al-thikr/';
+const APP_ICON_URL = `${APP_BASE_URL}icon-192.png?v=6`;
+const APP_BADGE_URL = `${APP_BASE_URL}favicon-32x32.png?v=6`;
+
+const TTL_EXACT_SECONDS = 60 * 60 * 24; // 24h: keeps Adhan queued while offline so it arrives on reconnect
+const TTL_PRE15_SECONDS = 60 * 60 * 2;  // 2h: delivers reminder if reconnected shortly after
+const TTL_TEST_SECONDS = 60 * 60;       // 1h
+
+async function sendAndCleanup(subId, sub, payload, env, pushOptions = {}) {
   const result = await sendWebPush(sub.subscription, payload, {
     vapidPublicKey: env.VAPID_PUBLIC_KEY,
     vapidPrivateKey: env.VAPID_PRIVATE_KEY,
     vapidSubject: env.VAPID_SUBJECT || 'mailto:contact@ana-mumin.app',
+    ttl: pushOptions.ttl ?? TTL_EXACT_SECONDS,
+    urgency: pushOptions.urgency ?? 'high',
+    topic: pushOptions.topic,
   });
   if (result.status === 404 || result.status === 410) {
     await env.PRAYER_SUBS.delete(`sub:${subId}`);
+  } else if (!result.ok) {
+    console.error('WebPush send failed', { subId, status: result.status, error: result.error });
   }
   return result;
 }
@@ -188,14 +201,16 @@ export default {
         { subscription },
         {
           title: 'أنا مؤمن',
-          body: 'تم تفعيل إشعارات الصلاة بنجاح — ستصلك قبل الصلاة بـ 15 دقيقة وفي موعدها حتى والتطبيق مغلق.',
+          body: 'تم تفعيل إشعارات الصلاة بنجاح — ستصلك قبل الصلاة بـ 15 دقيقة وفي موعدها حتى والتطبيق مغلق أو بعد عودة الإنترنت.',
           tag: 'ana-mumin-test',
           kind: 'test',
-          icon: './icon-192.png?v=6',
-          badge: './favicon-32x32.png?v=6',
-          url: '/al-thikr/',
+          icon: APP_ICON_URL,
+          badge: APP_BADGE_URL,
+          url: APP_BASE_URL,
+          sentAt: Date.now(),
         },
-        env
+        env,
+        { ttl: TTL_TEST_SECONDS, topic: 'ana-mumin-test' }
       );
       return jsonResponse({ ok: res.ok, status: res.status }, res.ok ? 200 : 502, request, env);
     }
@@ -230,13 +245,12 @@ export default {
             const prayerMin = ph * 60 + pm;
             const diffMin = prayerMin - clock.totalMinutes;
 
-            // 1) 15 minutes before prayer (1-min grace window against cron jitter, deduped via KV)
-            if (diffMin === 15 || diffMin === 14) {
+            // 1) 15 minutes before prayer (grace window against cron jitter, deduped via KV)
+            if (diffMin <= 15 && diffMin >= 12) {
               const sentKey = `sent:${clock.dateKey}:${sub.id}:${p.key}:pre15`;
               const already = await env.PRAYER_SUBS.get(sentKey);
               if (!already) {
-                await env.PRAYER_SUBS.put(sentKey, '1', { expirationTtl: 60 * 60 * 30 });
-                await sendAndCleanup(
+                const res = await sendAndCleanup(
                   sub.id,
                   sub,
                   {
@@ -245,36 +259,45 @@ export default {
                     tag: `ana-mumin-pre15-${p.key}`,
                     kind: 'pre15',
                     prayerKey: p.key,
-                    icon: './icon-192.png?v=6',
-                    badge: './favicon-32x32.png?v=6',
-                    url: '/al-thikr/',
+                    icon: APP_ICON_URL,
+                    badge: APP_BADGE_URL,
+                    url: APP_BASE_URL,
+                    sentAt: Date.now(),
                   },
-                  env
+                  env,
+                  { ttl: TTL_PRE15_SECONDS, topic: `pre15-${p.key}` }
                 );
+                if (res.ok || res.status === 404 || res.status === 410) {
+                  await env.PRAYER_SUBS.put(sentKey, '1', { expirationTtl: 60 * 60 * 30 });
+                }
               }
             }
 
-            // 2) Exact prayer time (1-min grace window against cron jitter, deduped via KV)
-            if (diffMin === 0 || diffMin === -1) {
+            // 2) Exact prayer time (grace window against cron jitter, 24h TTL for offline delivery)
+            if (diffMin <= 0 && diffMin >= -3) {
               const sentKey = `sent:${clock.dateKey}:${sub.id}:${p.key}:exact`;
               const already = await env.PRAYER_SUBS.get(sentKey);
               if (!already) {
-                await env.PRAYER_SUBS.put(sentKey, '1', { expirationTtl: 60 * 60 * 30 });
-                await sendAndCleanup(
+                const res = await sendAndCleanup(
                   sub.id,
                   sub,
                   {
                     title: `حان الآن موعد أذان ${p.name}`,
-                    body: 'حي على الصلاة، حي على الفلاح • أنا مؤمن',
+                    body: `الساعة ${cleanTime} • حي على الصلاة، حي على الفلاح`,
                     tag: `ana-mumin-adhan-${p.key}`,
                     kind: 'exact',
                     prayerKey: p.key,
-                    icon: './icon-192.png?v=6',
-                    badge: './favicon-32x32.png?v=6',
-                    url: '/al-thikr/',
+                    icon: APP_ICON_URL,
+                    badge: APP_BADGE_URL,
+                    url: APP_BASE_URL,
+                    sentAt: Date.now(),
                   },
-                  env
+                  env,
+                  { ttl: TTL_EXACT_SECONDS, topic: `exact-${p.key}` }
                 );
+                if (res.ok || res.status === 404 || res.status === 410) {
+                  await env.PRAYER_SUBS.put(sentKey, '1', { expirationTtl: 60 * 60 * 30 });
+                }
               }
             }
           }

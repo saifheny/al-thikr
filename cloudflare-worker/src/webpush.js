@@ -129,7 +129,11 @@ async function encryptPayloadAes128Gcm(plaintextBytes, clientPublicKeyB64, authS
   return concatBytes(header, ciphertext);
 }
 
-export async function sendWebPush(subscription, payloadObj, { vapidPublicKey, vapidPrivateKey, vapidSubject }) {
+export async function sendWebPush(
+  subscription,
+  payloadObj,
+  { vapidPublicKey, vapidPrivateKey, vapidSubject, ttl = 86400, urgency = 'high', topic }
+) {
   const { endpoint, keys } = subscription || {};
   if (!endpoint || !keys?.p256dh || !keys?.auth) {
     throw new Error('Invalid PushSubscription object');
@@ -142,18 +146,31 @@ export async function sendWebPush(subscription, payloadObj, { vapidPublicKey, va
     keys.auth
   );
 
+  const headers = {
+    Authorization: `vapid t=${jwt}, k=${vapidPublicKey}`,
+    'Content-Encoding': 'aes128gcm',
+    'Content-Type': 'application/octet-stream',
+    TTL: String(Math.max(0, Math.floor(ttl))),
+    Urgency: urgency,
+  };
+  if (topic) {
+    headers.Topic = String(topic).slice(0, 32);
+  }
+
   const res = await fetch(endpoint, {
     method: 'POST',
-    headers: {
-      Authorization: `vapid t=${jwt}, k=${vapidPublicKey}`,
-      'Content-Encoding': 'aes128gcm',
-      'Content-Type': 'application/octet-stream',
-      'Content-Length': String(bodyBytes.length),
-      TTL: '300',
-      Urgency: 'high',
-    },
+    headers,
     body: bodyBytes,
   });
 
-  return { ok: res.ok, status: res.status };
+  let errorText = '';
+  if (!res.ok) {
+    try {
+      errorText = (await res.text()).slice(0, 200);
+    } catch {
+      errorText = '';
+    }
+  }
+
+  return { ok: res.ok, status: res.status, error: errorText };
 }

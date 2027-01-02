@@ -12,13 +12,23 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('push', (event) => {
+  const scopeUrl = self.registration.scope || '/al-thikr/';
+  const resolveAsset = (path) => {
+    try {
+      return new URL(path, scopeUrl).href;
+    } catch {
+      return path;
+    }
+  };
+
   let payload = {
     title: 'أنا مؤمن',
     body: 'تنبيه موعد الصلاة',
     tag: 'ana-mumin-prayer',
-    icon: './icon-192.png?v=6',
-    badge: './favicon-32x32.png?v=6',
-    url: '/al-thikr/',
+    icon: resolveAsset('icon-192.png?v=6'),
+    badge: resolveAsset('favicon-32x32.png?v=6'),
+    url: scopeUrl,
+    sentAt: Date.now(),
   };
 
   if (event.data) {
@@ -34,23 +44,26 @@ self.addEventListener('push', (event) => {
   const options = {
     body: payload.body,
     tag: payload.tag || 'ana-mumin-prayer',
-    icon: payload.icon || './icon-192.png?v=6',
-    badge: payload.badge || './favicon-32x32.png?v=6',
+    icon: resolveAsset(payload.icon || 'icon-192.png?v=6'),
+    badge: resolveAsset(payload.badge || 'favicon-32x32.png?v=6'),
     dir: 'rtl',
     lang: 'ar',
     renotify: true,
     requireInteraction: payload.kind === 'exact',
+    timestamp: Number.isFinite(Number(payload.sentAt)) ? Number(payload.sentAt) : Date.now(),
     vibrate: payload.kind === 'exact' ? [300, 120, 300, 120, 300] : [180, 100, 180],
     data: {
-      url: payload.url || '/al-thikr/',
+      url: payload.url || scopeUrl,
       kind: payload.kind || 'prayer',
       prayerKey: payload.prayerKey || null,
     },
   };
 
-  event.waitUntil(
-    (async () => {
-      const clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  // Show notification immediately and never let client postMessage errors suppress it
+  const showPromise = self.registration.showNotification(payload.title, options);
+  const notifyClientsPromise = self.clients
+    .matchAll({ type: 'window', includeUncontrolled: true })
+    .then((clientList) => {
       for (const client of clientList) {
         client.postMessage({
           type: 'PRAYER_PUSH_RECEIVED',
@@ -61,9 +74,10 @@ self.addEventListener('push', (event) => {
           },
         });
       }
-      await self.registration.showNotification(payload.title, options);
-    })()
-  );
+    })
+    .catch(() => {});
+
+  event.waitUntil(Promise.allSettled([showPromise, notifyClientsPromise]));
 });
 
 self.addEventListener('notificationclick', (event) => {
